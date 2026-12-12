@@ -1,15 +1,451 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>富文本与 HTML 双向切换工具 v1.1</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>富文本与 HTML 双向切换工具 v1.1.1</title>
 <style>
-:root{color-scheme:light;--ink:#17283c;--muted:#64748b;--border:#dbe3ed;--blue:#145eaa;--bg:#f4f7fa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 'Segoe UI','Microsoft YaHei',sans-serif}header{background:#142b45;color:#fff;padding:20px 28px}header h1{font-size:23px;margin:0;letter-spacing:.3px}header p{margin:5px 0 0;color:#c4d7e9}main{max-width:1600px;margin:auto;padding:18px 24px 40px}.panel{background:white;border:1px solid var(--border);border-radius:10px;margin-bottom:14px;padding:14px 16px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.spread{justify-content:space-between}.group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:0}.muted,small{color:var(--muted)}button,select{font:inherit;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:var(--ink);padding:6px 11px;cursor:pointer}button:hover{background:#eaf3fb}button:disabled{opacity:.45;cursor:default}.primary{background:var(--blue);color:#fff;border-color:var(--blue)}.primary:hover{background:#104d8b}.active{background:#e1effd;border-color:#8ab8e8;color:#114b82}.danger{color:#a52c2c}.editorgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.editorgrid.rich{grid-template-columns:1fr}.editorgrid.code{grid-template-columns:1fr}.editorgrid.rich .codepane,.editorgrid.code .richpane{display:none}.pane{min-width:0;border:1px solid var(--border);border-radius:8px;overflow:hidden}.panehead{background:#f1f5f9;padding:8px 10px;min-height:49px}.area{display:block;width:100%;height:300px;overflow:auto;padding:13px;border:0;outline:none;resize:vertical;background:white;color:var(--ink);font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}textarea.area{font:13px/1.55 Consolas,monospace;tab-size:2}.area:focus{box-shadow:inset 0 0 0 2px #98c4eb}.area[contenteditable]:empty:before{content:attr(data-placeholder);color:#94a3b8;pointer-events:none}.area p,.area div{margin:0 0 .45em}.area ul,.area ol{margin:0 0 .5em;padding-left:24px}.stats{color:var(--muted);font-size:12px;margin-top:9px}.chips{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.chip{border:1px solid #d8e1ec;border-radius:5px;padding:2px 7px;font:12px/1.5 Consolas,'Microsoft YaHei',sans-serif;background:#f3f6fa;overflow-wrap:anywhere}.findings{margin:7px 0 0;padding-left:20px}.findings li{margin:3px 0}.warn{color:#985510}.err{color:#b42318}.good{color:#197044}.rulegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rulegrid>div{border-left:3px solid #b6c9de;padding-left:10px}.opts{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}label{cursor:pointer}details{margin:8px 0}summary{cursor:pointer;color:var(--blue)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 Consolas,monospace;background:#f4f7fa;padding:10px;border-radius:6px;max-height:240px;overflow:auto}a{color:var(--blue)}#toast{position:fixed;bottom:18px;right:18px;background:#142b45;color:white;padding:10px 16px;border-radius:8px;display:none;z-index:10}#resultCode{height:240px}#resultRich{height:240px}#originalView{height:155px}#diff{max-height:260px}ins{background:#d9f4df;text-decoration:none}del{background:#fce3e3}.subtle{font-size:12px}.sep{height:1px;background:var(--border);margin:12px 0}.empty{color:var(--muted)}@media(max-width:900px){main{padding:12px}header{padding:16px}.editorgrid,.rulegrid{grid-template-columns:1fr}.area{height:240px}}
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0071dc;
+      --primary-hover: #005cb8;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
 
-body{font:14px/1.4 'Segoe UI','Microsoft YaHei',sans-serif}header{background:white;color:var(--ink);padding:12px 20px;border-bottom:1px solid var(--border)}header h1{font-size:18px}header p{color:var(--muted);font-size:12px}main{max-width:none;padding:12px 20px 20px}.panel{margin:0;padding:10px 12px}.editorgrid{margin-top:0;gap:12px}.area{height:clamp(300px,60vh,800px);font:14px/normal Arial,'Microsoft YaHei',sans-serif;white-space:normal;overflow-wrap:break-word;color:#111}.area[data-kind=text]{white-space:pre-wrap}.area p{margin:1em 0}.area div{margin:0}.area ul,.area ol{margin:1em 0;padding-left:40px}.area pre{white-space:pre-wrap;font:inherit;margin:0;background:none;padding:0;max-height:none}.panehead{min-height:40px;padding:6px 10px}.stats{margin:0}.compact-report{padding:8px 0 10px}.chips{margin:3px 0}.findings{max-height:90px;overflow:auto;margin:4px 0}.rulegrid{font-size:12px}.opts{margin:8px 0}.subtle{font-size:12px}details{margin:3px 0}.footer{margin-top:10px}.ruleline{margin:6px 0 0}.area textarea{white-space:pre-wrap}textarea.area{white-space:pre-wrap;line-height:1.4}.area[data-kind=html]{white-space:normal}.area[data-kind=html] pre{white-space:pre-wrap}.area:empty:before{color:#94a3b8}.group{gap:5px}button,select{padding:5px 9px} @media(max-width:900px){main{padding:10px}.area{height:360px}}
-</style></head><body><header><div class="row spread"><div><h1>富文本与 HTML 双向切换工具 <small>v1.1.0</small></h1><p>本地离线 · 实时检测 · 平台格式转换</p></div><div class="group"><label for="platform">目标规则</label><select id="platform"><option value="general">通用检测</option><option value="walmart_site">Walmart US · 站点描述</option><option value="walmart_features">Walmart US · 主要功能</option></select><button id="convert" class="primary">一键转换</button><button id="sample">载入示例</button><button id="clear" class="danger">清空</button></div></div></header>
-<main><div class="row spread"><div class="group"><button data-view="split" class="active">左右分屏</button><button data-view="rich">仅富文本</button><button data-view="code">仅源码</button></div><div class="group"><button id="undo">撤销</button><button id="redo">重做</button><button id="restore">恢复原始粘贴</button><label for="inputMode">源码类型</label><select id="inputMode"><option value="auto">自动</option><option value="html">HTML</option><option value="text">纯文本</option></select></div></div>
-<div class="ruleline"><details><summary>平台规则与转换选项</summary><div id="ruleInfo" class="rulegrid"></div><div class="opts"><label><input type="checkbox" id="removeEmoji">移除 Emoji</label><label><input type="checkbox" id="cleanBullets">清理行首符号</label><label><input type="checkbox" id="unicodeBold">Unicode 粗体标题（兼容实验）</label><label><input type="checkbox" id="normalizeBold">还原数学粗体</label><label><input type="checkbox" id="cleanHidden">清理隐藏字符</label></div><div class="muted subtle" id="convertHint"></div></details></div>
-<div id="editReport" class="compact-report" aria-live="polite"></div>
-<div class="editorgrid" id="editGrid"><div class="pane richpane"><div class="panehead row spread"><h3>富文本视图</h3><div class="group"><button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="insertUnorderedList">• 列表</button><button data-cmd="removeFormat">清除格式</button></div></div><div class="area" id="rich" contenteditable="true" spellcheck="false" data-placeholder="直接粘贴富文本或纯文本…"></div></div><div class="pane codepane"><div class="panehead row spread"><h3>源码 / 纯文本 <small id="kind"></small></h3><button id="format">格式化换行</button></div><textarea class="area" id="code" spellcheck="false" placeholder="输入或粘贴 HTML、纯文本…"></textarea></div></div>
-<div class="row spread footer"><div class="stats" id="editStats"></div><div class="group"><button id="copyHtml">复制 HTML</button><button id="copyText">复制纯文本</button><button id="copyRich">复制富文本</button><button id="copySource">复制当前源码</button></div></div><p class="muted subtle">转换直接更新编辑区，可撤销或恢复最近一次原始粘贴。HTML 按正常网页空白规则渲染；纯文本保留换行。预览不执行外部代码，实际平台样式可能不同。</p></main><div id="toast" role="status"></div><script>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn:hover {
+      color: var(--text);
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+    }
+
+    .status-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .tag-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-label {
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pill-ok {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .pill-warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .pill-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .pill-neutral {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    main {
+      flex: 1;
+      padding: 16px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .editorgrid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      min-height: 520px;
+    }
+
+    .editorgrid.rich {
+      grid-template-columns: 1fr;
+    }
+
+    .editorgrid.rich .codepane {
+      display: none;
+    }
+
+    .editorgrid.code {
+      grid-template-columns: 1fr;
+    }
+
+    .editorgrid.code .richpane {
+      display: none;
+    }
+
+    .pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 520px;
+    }
+
+    .panehead {
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pane-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pane-hint {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .mini-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tool-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tool-btn:hover {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+
+    #rich {
+      flex: 1;
+      padding: 16px 18px;
+      outline: none;
+      overflow-y: auto;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #1e293b;
+      word-break: break-word;
+    }
+
+    #rich:empty::before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    #rich ul {
+      padding-left: 22px;
+      margin: 8px 0;
+    }
+
+    #rich li {
+      margin: 4px 0;
+    }
+
+    #code {
+      flex: 1;
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 16px 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #0f172a;
+      background: #fcfdff;
+      tab-size: 2;
+    }
+
+    .footer-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .stats strong {
+      color: var(--text);
+    }
+
+    .copy-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .editorgrid {
+        grid-template-columns: 1fr;
+      }
+      .pane {
+        min-height: 360px;
+      }
+    }
+  
+/* Adapt the supplied UI to the existing v1.1 editor engine. */
+.row,.group{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.spread{justify-content:space-between}
+button:disabled{opacity:.45;cursor:default}button,select{font-family:inherit}select{border:1px solid var(--border-strong);background:var(--surface);color:var(--text);padding:7px 10px;border-radius:7px;font-size:13px;max-width:100%}
+.muted,small,.empty{color:var(--text-muted)}.subtle{font-size:12px}.brand small{font-size:11px;font-weight:400}.editorgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:max(520px,calc(100vh - 260px))}.editorgrid.rich,.editorgrid.code{grid-template-columns:minmax(0,1fr)}.pane{min-width:0}.panehead h3{font-size:13px;margin:0}.panehead .group{gap:4px}.panehead{min-height:49px}
+#rich,#code{min-height:400px;height:100%;flex:1;overflow-wrap:break-word;overflow:auto;min-width:0}#rich{font:14px/normal Arial,'Microsoft YaHei',sans-serif;color:#111;white-space:normal}#rich[data-kind=text]{white-space:pre-wrap}#rich[data-kind=html]{white-space:normal}#rich p{margin:1em 0}#rich div{margin:0}#rich ul,#rich ol{margin:1em 0;padding-left:40px}#rich li{margin:0}#rich pre{white-space:pre-wrap;font:inherit;margin:0}#code{white-space:pre-wrap;resize:none}
+.status-bar{align-items:flex-start;gap:8px}.compact-report{width:100%;min-width:0}.compact-report p{margin:0}.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:3px 0}.chips b{color:var(--text-muted);font-weight:600}.chip{display:inline-flex;border-radius:999px;background:var(--surface-alt);border:1px solid var(--border);padding:3px 9px;font-size:12px;font-weight:600;overflow-wrap:anywhere}.findings{margin:5px 0 0;padding-left:20px;max-height:100px;overflow:auto}.findings li{margin:2px 0}.warn{color:var(--warn)}.err{color:var(--danger)}.good{color:var(--success)}
+.ruleline{flex:1;min-width:200px}.ruleline details{margin:0}.ruleline summary{color:var(--primary);cursor:pointer;font-size:12.5px}.rulegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.opts{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.rulegrid>div{border-left:3px solid var(--border);padding-left:10px}.footer-note{margin:0;color:var(--text-muted);font-size:12px}
+#toast{position:fixed;bottom:24px;right:24px;background:#0f172a;color:white;padding:10px 16px;border-radius:8px;display:none;z-index:100;box-shadow:0 10px 25px rgba(15,23,42,.25)}
+@media(max-width:900px){.editorgrid{grid-template-columns:1fr;min-height:0}.pane{min-height:360px}#rich,#code{min-height:320px}.rulegrid{grid-template-columns:1fr}header{position:static}main{padding:12px}}
+</style></head><body>
+<header>
+  <div class="brand"><div class="brand-badge">&lt;/&gt;</div><div><h1>富文本 &amp; HTML 代码双向切换工具 <small>v1.1.1</small></h1><p>本地离线可用 · 实时双向同步 · 隐藏标签检测 · 平台格式转换</p></div></div>
+  <div class="mode-switch" role="tablist" aria-label="视图模式"><button class="mode-btn active" data-view="split">左右分屏</button><button class="mode-btn" data-view="rich">仅富文本</button><button class="mode-btn" data-view="code">仅 HTML 代码</button></div>
+  <div class="actions"><label for="platform">目标规则</label><select id="platform"><option value="general">通用检测</option><option value="walmart_site">Walmart US · 站点描述</option><option value="walmart_features">Walmart US · 主要功能</option></select><button id="convert" class="btn btn-primary">✨ 一键转换</button><button id="sample" class="btn">载入示例</button><button id="clear" class="btn btn-danger">清空</button></div>
+</header>
+<div class="status-bar">
+  <div class="row spread" style="width:100%"><div class="group"><button id="undo" class="btn">撤销</button><button id="redo" class="btn">重做</button><button id="restore" class="btn">恢复原始粘贴</button><label for="inputMode">源码类型</label><select id="inputMode"><option value="auto">自动</option><option value="html">HTML</option><option value="text">纯文本</option></select></div></div>
+  <div id="editReport" class="compact-report" aria-live="polite"></div>
+  <div class="ruleline"><details><summary>平台规则与转换选项</summary><div id="ruleInfo" class="rulegrid"></div><div class="opts"><label><input type="checkbox" id="removeEmoji">移除 Emoji</label><label><input type="checkbox" id="cleanBullets">清理行首符号</label><label><input type="checkbox" id="unicodeBold">Unicode 粗体标题（兼容实验）</label><label><input type="checkbox" id="normalizeBold">还原数学粗体</label><label><input type="checkbox" id="cleanHidden">清理隐藏字符</label></div><div class="muted subtle" id="convertHint"></div></details></div>
+</div>
+<main>
+  <div class="editorgrid split" id="editGrid">
+    <section class="pane richpane"><div class="panehead"><div class="pane-title">富文本视图 (Rich Text)<span class="pane-hint">可直接从网页、Word 或后台粘贴</span></div><div class="mini-toolbar"><button class="tool-btn" data-cmd="bold" title="加粗"><b>B</b></button><button class="tool-btn" data-cmd="italic" title="斜体"><i>I</i></button><button class="tool-btn" data-cmd="insertUnorderedList">• 列表</button><button class="tool-btn" data-cmd="removeFormat">清除格式</button></div></div><div class="area" id="rich" contenteditable="true" spellcheck="false" data-placeholder="在此直接粘贴富文本或纯文本，右侧会实时显示代码…"></div></section>
+    <section class="pane codepane"><div class="panehead"><div class="pane-title">HTML 代码视图 (Source) <small id="kind"></small><span class="pane-hint">可直接粘贴或编辑源码</span></div><div class="mini-toolbar"><button class="tool-btn" id="format">格式化换行</button></div></div><textarea class="area" id="code" spellcheck="false" placeholder="在此粘贴或编辑 HTML 代码或纯文本，左侧实时渲染预览…"></textarea></section>
+  </div>
+  <div class="footer-bar"><div class="stats" id="editStats"></div><div class="copy-group"><button id="copyHtml" class="btn">复制 HTML 源码</button><button id="copyRich" class="btn">复制富文本</button><button id="copyText" class="btn">复制纯文本</button><button id="copySource" class="btn">复制当前源码</button></div></div>
+  <p class="footer-note">转换直接更新编辑区，可撤销或恢复最近一次原始粘贴。HTML 按正常网页空白规则渲染；纯文本保留换行。预览不执行外部代码，实际平台样式可能不同。</p>
+</main><div id="toast" role="status"></div>
+<script>
 'use strict';
 const $=id=>document.getElementById(id), el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
