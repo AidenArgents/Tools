@@ -2255,7 +2255,7 @@
                   <a href="https://erp.lingxing.com/erp/productManage" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#1d4ed8;font-weight:700">产品管理 ↗</a>
                   <a href="https://erp.lingxing.com/erp/bundledProductManage" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#1d4ed8;font-weight:700">捆绑产品 ↗</a>
                 </div>
-                <div style="color:#64748b;font-size:11px;margin-top:5px;line-height:1.6">请保持领星已登录，并重载更新后的 Ianto 插件。支持普通、组合及捆绑产品的 SKU/MSKU；优先填自身数据，缺失项按子件计算。重量和尺寸仅供查看，不参与 Wayfair 算价。</div>
+                <div style="color:#64748b;font-size:11px;margin-top:5px;line-height:1.6">请保持领星已登录，并重载更新后的 Ianto 插件。支持普通、组合及捆绑产品的 SKU/MSKU；有自身数据直接填，缺失项按子产品列表填等式。</div>
               </div>
             </div>
           </div>
@@ -2288,10 +2288,10 @@
             <div class="f"><label>高 (cm)</label><input type="text" inputmode="decimal" id="wf-h" data-expr-input style="background:#f0fdf8;border-color:#b2f2e0" placeholder=""></div>
           </div>
           <div style="font-size:11px;color:var(--t3);line-height:1.7;margin:9px 0 10px">
-            <span id="wf-weight-summary" style="color:var(--t2)">整单实际总重：—</span><br>商品成本可以输算式；重量和尺寸保留原位置，选填，不参与 Wayfair 核价。</div>
+            <span id="wf-weight-summary" style="color:var(--t2)">整单实际总重：—</span><br>商品成本、重量、包装尺寸（长、宽、高）均可输入数字或算式（如 9+1+2+4），失焦后显示计算结果；包装体积根据长宽高自动计算。重量 g ↔ lb 双向换算，内部自动转换为 kg 计算费用。</div>
           <div class="hr"></div>
           <div class="ch"><div class="dot" style="background:var(--green)"></div>物流方式参数</div>
-          <div id="wf-warehouse-slot"><section class="card" id="wf-warehouse" style="padding:12px 14px;margin:0 0 10px;border-left:3px solid #0aab7c"><div class="ch" style="font-size:12px;font-weight:700;color:#0aab7c;margin-bottom:8px;text-transform:none;letter-spacing:0"><div class="dot" style="background:var(--green)"></div>第三方海外仓 · 单一履约方式</div><div class="g2 wf-fields"><div class="f"><label for="wf-pick">拣货打包 · 首件（USD/单）</label><input id="wf-pick" type="number" min="0" step="any" placeholder="留空按 0" value=""></div><div class="f"><label for="wf-extra-pick">同单续件（USD/额外一件）</label><input id="wf-extra-pick" type="number" min="0" step="any" placeholder="" value=""></div><div class="f"><label for="wf-packing">包材（USD/单）</label><input id="wf-packing" type="number" min="0" step="any" placeholder="" value=""></div><div class="f"><label for="wf-receiving">入库分摊（USD/件）</label><input id="wf-receiving" type="number" min="0" step="any" placeholder="" value=""></div><div class="f"><label for="wf-storage">仓租分摊（USD/件）</label><input id="wf-storage" type="number" min="0" step="any" placeholder="" value=""></div><div class="f"><label for="wf-other">其他单件成本（USD/件）</label><input id="wf-other" type="number" min="0" step="any" placeholder="" value=""></div></div><p class="fee-note"><strong>起算值是估算，不是你的报价：</strong>首件 $2.50、续件 $0.50、包材 $0.25、入库 $0.10、仓租 $0.10。入库和仓租是演示分摊；如果拣包已含耗材，包材清空。若实际有仓库月费差额、贴标等，折成单件填其他成本。<a href="https://shipousa.com/" target="_blank" rel="noopener">拣包、仓租参考 ↗</a> · <a href="https://www.shipwizard.net/fulfillment-services-pricing/" target="_blank" rel="noopener">入库拆箱参考 ↗</a></p><p class="fee-note">按 Wayfair 预付面单口径，不计运费或尾程。</p></section>
+          <div id="wf-warehouse-slot"><section class="card" id="wf-warehouse" style="padding:12px 14px;margin:0 0 10px;border-left:3px solid #0aab7c"><div class="ch" style="font-size:12px;font-weight:700;color:#0aab7c;margin-bottom:8px;text-transform:none;letter-spacing:0"><div class="dot" style="background:var(--green)"></div>第三方海外仓 · 顺丰洛杉矶 L01</div><div class="g2 wf-fields"><div class="f"><label for="wf-pick-display">出库操作费（USD/件）</label><input id="wf-pick-display" type="text" value="" readonly tabindex="-1"></div><div class="f"><label for="wf-label-fee">Wayfair 预付面单处理费（USD/单）</label><input id="wf-label-fee" type="number" min="0" step="any" ></div><div class="f"><label for="wf-supplies">额外包材（USD/单）</label><input id="wf-supplies" type="number" min="0" step="any" ></div><div class="f"><label for="wf-unload">散货卸货（USD/kg）</label><input id="wf-unload" type="number" min="0" step="any" ></div><div class="f"><label for="wf-putaway">入库清点上架（USD/件）</label><input id="wf-putaway" type="number" min="0" step="any" ></div><div class="f"><label for="wf-other">其他单件成本（USD/件）</label><input id="wf-other" type="number" min="0" step="any" ></div></div><div class="fee-note">出库按每件实重套顺丰价表；面单费 $0.80/单是暂估，并非 Wayfair 确认价。包材默认一只袋，不用可填 0。只算散货入库；不计头程、尾程和退货处理费。</div><div class="hr"></div><div class="g2" style="margin-bottom:8px"><div class="f"><label for="wf-storage-mode">仓租计算方式</label><select id="wf-storage-mode"><option value="auto">自动计算（库龄 / 淡旺季）</option><option value="manual">自定义仓租单价</option></select></div><div class="f"><label for="wf-storage-start">预计入库日期</label><input id="wf-storage-start" type="date" ></div><div class="f"><label for="wf-storage-days">预估平均在仓天数</label><input id="wf-storage-days" type="number" min="0" step="any" ></div><div class="f"><button type="button" class="commission-trigger" data-wf-action="storage-picker" aria-haspopup="dialog" aria-controls="wf-storage-overlay">仓租单价（USD/m³/天） · 点击选择 ▾</button><input id="wf-storage-rate" type="number" min="0" step="any" aria-label="仓租单价（USD/m³/天）"></div></div><div id="wf-storage-note" class="fee-note" aria-live="polite"></div><div class="fee-note">仓租按每件包装体积分摊；实际按同 SKU、同库龄段库存合计，小于 0.001 m³ 时按 0.001 m³ 计。默认 0 天；自动模式不填入库日期时只算基础仓租。</div></section>
           </div></div>
       </div>
       <div class="right-col" id="wf-ui-right-col">
@@ -2398,7 +2398,7 @@
       <div class="card" style="margin-bottom:14px"><div class="ch">Wayfair 共享参数 · 单品与批量同步</div><div id="wf-batch-fees-slot"></div><div id="wf-batch-ads-slot"></div><div class="batch-logistics"><div class="ch" style="margin:14px 0 10px">物流渠道与费率 · 单品和批量共用</div><div id="wf-batch-warehouse-slot"></div></div></div>
       <div class="btbl-wrap">
         <table class="btbl" id="wf-ui-btbl">
-          <thead id="wf-ui-batch-head"><tr><th>SKU</th><th>成本（¥/件）</th><th>件数/单</th><th>供货价（USD/件）</th><th>建议供货价</th><th>填价利润/单</th><th>操作</th></tr></thead>
+          <thead id="wf-ui-batch-head"><tr><th>SKU</th><th>成本（¥/件）</th><th>重量（g）</th><th>长（cm）</th><th>宽（cm）</th><th>高（cm）</th><th>件数/单</th><th>供货价（USD/件）</th><th>建议供货价</th><th>填价利润/单</th><th>操作</th></tr></thead>
           <tbody id="wf-batch-body"></tbody>
         </table>
       </div>
@@ -2425,6 +2425,15 @@
         </div>
       </div>
 
+      <div class="referral-overlay" id="wf-storage-overlay">
+        <section class="referral-dialog" role="dialog" aria-modal="true" aria-labelledby="wf-storage-title">
+          <div class="referral-head"><h2 id="wf-storage-title">顺丰 L01 · 仓租单价</h2><button type="button" class="s-close" data-wf-action="storage-close" aria-label="关闭仓租费率选择">×</button></div>
+          <div class="referral-tools"><p>选费率后切换到手动模式，按一个费率乘以预计天数。跨库龄或月份时用自动模式。</p>
+            <label><input type="checkbox" id="wf-storage-peak"> 本次选择包含 10–12 月旺季附加费（+$0.21/m³/天）</label></div>
+          <div id="wf-storage-list" style="overflow:auto"></div>
+          <div class="referral-footer">顺丰仓储价卡 · 美国各仓 · 单位：USD/m³/天</div>
+        </section>
+      </div>
           <div class="referral-overlay" id="wf-withdraw-overlay">
           <section class="referral-dialog" role="dialog" aria-modal="true" aria-labelledby="wf-withdraw-title">
             <div class="referral-head"><h2 id="wf-withdraw-title">Wayfair 取款费</h2><button type="button" class="s-close" data-wf-action="withdraw-close" aria-label="关闭取款费选项">×</button></div>
@@ -4999,6 +5008,8 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
       wfDialogCopy.hidden=true;wfDialogCopy.style.display='none';
       copy.querySelector('#wf-batch-sku-dialog').style.display='none';
       copy.querySelector('#wf-withdraw-overlay').style.display='none';
+      copy.querySelector('#wf-storage-overlay').style.display='none';
+      copy.querySelector('#wf-storage-list').replaceChildren();
       for(const id of ['wf-settings-tabs','wf-settings-body'])copy.querySelector('#'+id).replaceChildren();
       for(const id of ['wf-result','wf-form-error','wf-quote','wf-quote-error','wf-batch-body','wf-kit-rows','wf-erp-status','wf-settings-status','wf-batch-note'])
         copy.querySelector('#'+id).replaceChildren();
@@ -6237,7 +6248,12 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
     const WF_COMMON_MAP={target:'profit',fx:'rate',returns:'refund',fxloss:'fxloss',inf:'inf',shipSub:'shipSub',vat:'vat',orderFee:'orderFee',cit:'cit',packingCNY:'packingCNY',disc:'disc'};
     const wfWalmartDefaults=Object.fromEntries(DEFAULT_CONFIG.platforms['US-Walmart'].p.map(([,k,v])=>[k,v]));
     const WF_DEFAULTS={...Object.fromEntries(Object.entries(WF_COMMON_MAP).map(([k,v])=>[k,String(wfWalmartDefaults[v]??'')])),
-      ...WF_REFERENCE,early:'0',ads:'',pick:'2.50','extra-pick':'0.50',packing:'0.25',receiving:'0.10',storage:'0.10',other:''};
+      ...WF_REFERENCE,early:'0',ads:'','label-fee':'0.80',supplies:'0.53',unload:'0.11',putaway:'0.17',
+      'storage-mode':'auto','storage-start':'','storage-days':'0','storage-rate':'0',other:''};
+    const WF_OUT=[[0.5,.50],[1,.56],[3,.91],[5,1.22],[10,1.30],[15,1.66],[20,1.85],[25,2.22],[30,2.40],[35,2.76],[40,3.11],[45,3.49],[50,5.33]];
+    const WF_STORAGE=[[30,0,'0–30 天'],[60,.39,'31–60 天'],[90,.66,'61–90 天'],[120,.66,'91–120 天'],[180,1.30,'121–180 天'],[360,2.15,'181–360 天'],[Infinity,2.98,'360 天以上']];
+    const WF_PEAK=.21,WF_DAY=86400000;
+    let wfStorageTrigger=null;
     const WF_RATES=[
       ['returns','退款率预估（DDA 未覆盖）','refund'],['fxloss','汇损预估','fxloss'],['inf','联盟费','inf'],
       ['shipSub','平台包邮／运费补贴','shipSub'],['vat','VAT 测算','vat'],['cit','中国企业所得税（营收分摊）','cit'],
@@ -6273,9 +6289,49 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
       const discount=n('disc','供货折扣')/100;
       if(discount>=1)throw Error('供货折扣须低于 100%');
       return {fx,target,ads,rates,share,discount,orderFee:n('orderFee','订单处理费'),
-        packingCNY:n('packingCNY','额外打包杂费'),pick:n('pick','首件拣包费'),extra:n('extra-pick','续件拣包费'),
-        packing:n('packing','包材费'),receiving:n('receiving','入库费'),storage:n('storage','仓租'),
+        packingCNY:n('packingCNY','额外打包杂费'),labelFee:n('label-fee','面单处理费'),
+        packing:n('supplies','额外包材'),unload:n('unload','散货卸货'),putaway:n('putaway','清点上架'),storage:wfStorageTerms(),
         other:n('other','其他成本'),access:volume?access/volume:0,insurance:volume?insurance/12/fx/volume:0};
+    }
+    function wfOutRate(kg){
+      return WF_OUT.find(([max])=>kg<=max)?.[1]??(5.33+(Math.ceil(kg)-50)*.14);
+    }
+    function wfStorageTerms(){
+      const days=wfNum(wf('storage-days').value,'预估平均在仓天数',{int:true});
+      if(days>3650)throw Error('预估平均在仓天数最多 3650 天');
+      const start=wf('storage-start').value, manual=wf('storage-mode').value==='manual';
+      if(wf('storage-days').validity.badInput||(!manual&&wf('storage-start').validity.badInput)||(!manual&&start&&!Number.isFinite(Date.parse(start+'T00:00:00Z'))))throw Error('请核对仓租天数和入库日期');
+      if(manual){
+        if(wf('storage-rate').validity.badInput)throw Error('仓租单价：请填有效数值');
+        const rate=wfNum(wf('storage-rate').value,'仓租单价',{required:true});
+        return {days,start,manual,high:rate,sum:rate*days,peakDays:0};
+      }
+      let high=0,sum=0,peakDays=0;
+      const stamp=start?Date.parse(start+'T00:00:00Z'):null;
+      for(let i=0;i<days;i++){
+        const month=stamp===null?-1:new Date(stamp+WF_DAY*i).getUTCMonth();
+        const peak=month>=9;
+        if(peak)peakDays++;
+        const rate=WF_STORAGE.find(([max])=>i+1<=max)[1]+(peak?WF_PEAK:0);
+        high=Math.max(high,rate);sum+=rate;
+      }
+      return {days,start,manual,high,sum,peakDays};
+    }
+    function wfWarehousePreview(){
+      try{
+        const g=wfNum(wf('weight').value,'重量',{required:true,positive:true,expression:true});
+        wf('pick-display').value=wfMoney(wfOutRate(g/1000))+'/件';
+      }catch(_){wf('pick-display').value='填重量后自动计算';}
+      wf('storage-rate').readOnly=wf('storage-mode').value!=='manual';
+      try{
+        const v=wfStorageTerms();
+        if(!v.manual)wf('storage-rate').value=v.high.toFixed(2);
+        const dims=['l','w','h'].map(k=>_evalExpr(wf(k).value));
+        const unit=dims.every(x=>Number.isFinite(x)&&x>0)?dims.reduce((a,b)=>a*b,1)/1e6:null;
+        wf('storage-note').textContent=v.days===0?'当前 0 天，不计仓租。':
+          (v.manual?'手动单价 · ':v.start?'自动分段 · 旺季 '+v.peakDays+' 天 · 最高日费率如上 · ':'自动分段 · 未填入库日期，不含旺季附加费 · ')
+          +(unit===null?'填写包装长宽高后计算单件仓租。':'每件 '+unit.toPrecision(4)+' m³，预估 '+wfMoney(unit*v.sum)+'。');
+      }catch(e){wf('storage-note').textContent=e.message;}
     }
     function wayfairModel(input,d){
       const cost=wfNum(input.cost,'商品成本',{required:true,expression:true});
@@ -6283,11 +6339,15 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
       if(q>100000)throw Error('订单数量过大');
       const p=wfNum(input.price,'供货价'),total=wfNum(input.total,'整单供货价'),fromTotal=input.fromTotal===true;
       const revenue=fromTotal?total:p*q;
+      const kg=wfNum(input.weight,'单件重量 (g)',{required:true,positive:true,expression:true})/1000;
+      const storage=d.storage.sum===0?0:['l','w','h'].map((k,i)=>wfNum(input[k],'包装'+'长宽高'[i]+' (cm)',{required:true,positive:true,expression:true})).reduce((a,b)=>a*b,1)*d.storage.sum*q/1e6;
       const fixed=[
-        wfCell('cost','商品成本',cost*q/d.fx),wfCell('delivery','拣货打包',d.pick+d.extra*(q-1)),
+        wfCell('cost','商品成本',cost*q/d.fx),wfCell('delivery','顺丰出库操作费',wfOutRate(kg)*q),
+        wfCell('orderFee','Wayfair 预付面单处理费（暂估）',d.labelFee),
         wfCell('packing','仓库包材',d.packing),wfCell('orderFee','订单处理费',d.orderFee),
-        wfCell('packing','额外打包杂费',d.packingCNY/d.fx),wfCell('orderFee','入库分摊',d.receiving*q),
-        wfCell('storage','仓租分摊',d.storage*q),wfCell('orderFee','其他成本',d.other*q),
+        wfCell('packing','额外打包杂费',d.packingCNY/d.fx),wfCell('orderFee','散货卸货分摊',d.unload*kg*q),
+        wfCell('orderFee','入库清点上架',d.putaway*q),wfCell('storage','仓租分摊',storage),
+        wfCell('orderFee','其他成本',d.other*q),
         wfCell('orderFee','平台访问费分摊',d.access*q),wfCell('orderFee','产品责任险分摊',d.insurance*q)
       ];
       const rows=fixed.concat(d.rates.map(([key,label,v])=>wfCell(key,label,revenue*v)));
@@ -6317,12 +6377,14 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
       try{
         if(wfKit&&!wfUpdateKit())throw Error('请填写组合装配件成本和数量');
         const d=wayfairRead(),x=wayfairModel({cost:wf('cost').value,qty:wf('qty').value,
+          ...Object.fromEntries(['weight','l','w','h'].map(k=>[k,wf(k).value])),
           price:quoteMode?'':wf('price').value,total:quoteMode?'':wf('total').value,fromTotal:!quoteMode&&wfPriceInput==='total'},d);
         if(!quoteMode&&x.revenue<=0)throw Error('请填写大于 0 的供货价');
         result.innerHTML=quoteMode?wfCardQuote(x,d):wfCardReverse(x,d);
       }catch(e){error.textContent=e.message;}
     }
     function wfInvalidate(row){
+      if(!row)wfWarehousePreview();
       for(const id of ['result','form-error','quote','quote-error'])wf(id).replaceChildren();
       for(const tr of row?[row]:wf('batch-body').rows){
         delete tr._wfResult;
@@ -6372,10 +6434,10 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
       if(kit&&!wf('kit-rows').children.length)wfAddKit();
       wfUpdateKit();wfInvalidate();
     }
-    const WF_COLS=[['sku','SKU'],['cost','成本（¥/件）'],['qty','件数/单'],['price','供货价（USD/件）']];
+    const WF_COLS=[['sku','SKU'],['cost','成本（¥/件）'],['weight','重量（g）'],['l','长（cm）'],['w','宽（cm）'],['h','高（cm）'],['qty','件数/单'],['price','供货价（USD/件）']];
     function wfAddRow(values={}){
       const tr=document.createElement('tr');
-      tr.innerHTML=WF_COLS.map(([k,label])=>'<td><input type="'+(k==='sku'||k==='cost'?'text':'number')+'" aria-label="'+label+'" data-wf-col="'+k+'" value="'+escapeHTML(String(values[k]??(k==='qty'?1:'')))+'"></td>').join('')
+      tr.innerHTML=WF_COLS.map(([k,label])=>'<td><input type="'+(['sku','cost','weight','l','w','h'].includes(k)?'text':'number')+'" aria-label="'+label+'" data-wf-col="'+k+'" value="'+escapeHTML(String(values[k]??(k==='qty'?1:'')))+'"></td>').join('')
         +'<td data-wf-out="quote">—</td><td data-wf-out="profit">—</td><td><button type="button" class="mode-btn" data-wf-action="batch-remove" aria-label="删除行">×</button></td>';
       wf('batch-body').append(tr);return tr;
     }
@@ -6404,7 +6466,7 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
     function wfExportRows(template){
       try{
         const h=WF_COLS.map(x=>x[1]);
-        const rows=template?[h,['示例 SKU',35,1,14.99]]:[[...h,'建议供货价（USD/件）','保本（USD/件）','广告后利润（USD/单）','错误']];
+        const rows=template?[h,['示例 SKU',35,140,33,25,33,1,14.99]]:[[...h,'建议供货价（USD/件）','保本（USD/件）','广告后利润（USD/单）','错误']];
         if(!template)for(const tr of wf('batch-body').rows){
           const v=wfRowValues(tr);if(v.sku||v.cost||v.price)rows.push([...Object.values(v),...(tr._wfResult||['','','','请先运行批量计算'])]);
         }
@@ -6467,14 +6529,31 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
     }
     function wfSnapshot(){ return Object.fromEntries(Object.keys(WF_DEFAULTS).map(k=>[k,wf(k).value])); }
     const wfSettingsTitles={common:'共同费用',warehouse:'物流与第三方仓'};
-    const wfWarehouseKeys=['pick','extra-pick','packing','receiving','storage','other'];
+    const wfWarehouseKeys=['label-fee','supplies','unload','putaway','storage-mode','storage-start','storage-days','storage-rate','other'];
     function wfRenderSettings(){
       wf('settings-tabs').innerHTML=Object.entries(wfSettingsTitles).map(([k,label])=>'<button type="button" class="stab'+(wfSettingsTab===k?' on':'')+'" data-wf-action="settings-tab" data-wf-tab="'+k+'">'+label+'</button>').join('');
       const keys=Object.keys(WF_DEFAULTS).filter(k=>wfWarehouseKeys.includes(k)===(wfSettingsTab==='warehouse'));
       const label=k=>k==='early'?'取款费(%)':document.querySelector('label[for="wf-'+k+'"]')?.textContent||k;
       wf('settings-body').innerHTML='<div class="ssec">Wayfair '+wfSettingsTitles[wfSettingsTab]+' · 单品和批量共用</div><div class="srow">'
-        +keys.map(k=>k==='early'?'<div class="spc2"><button type="button" class="commission-trigger" data-wf-action="withdraw-picker" data-wf-context="settings" aria-haspopup="dialog" aria-controls="wf-withdraw-overlay">取款费(%) ▾</button><input id="wf-set-early" type="number" readonly data-wf-action="withdraw-picker" data-wf-context="settings" aria-label="取款费(%)" aria-haspopup="dialog" aria-controls="wf-withdraw-overlay" style="cursor:pointer" value="'+(wfDraft.early==='2'?'2':'0')+'"></div>':'<div class="spc2"><label for="wf-set-'+k+'">'+escapeHTML(label(k))+'</label><input id="wf-set-'+k+'" data-wf-setting="'+k+'" type="number" min="0" step="any" value="'+escapeHTML(String(wfDraft[k]??''))+'"></div>').join('')
+        +keys.map(k=>k==='storage-mode'
+          ?'<div class="spc2"><label for="wf-set-storage-mode">仓租计算方式</label><select id="wf-set-storage-mode" data-wf-setting="storage-mode"><option value="auto"'+(wfDraft[k]!=='manual'?' selected':'')+'>自动计算</option><option value="manual"'+(wfDraft[k]==='manual'?' selected':'')+'>自定义单价</option></select></div>'
+          :k==='storage-rate'
+          ?'<div class="spc2"><button type="button" class="commission-trigger" data-wf-action="storage-picker" data-wf-context="settings" aria-haspopup="dialog" aria-controls="wf-storage-overlay">仓租单价（USD/m³/天） ▾</button><input aria-label="仓租单价（USD/m³/天）" id="wf-set-storage-rate" data-wf-setting="storage-rate" type="number" min="0" step="any" '+(wfDraft['storage-mode']==='manual'?'':'readonly ')+'value="'+escapeHTML(String(wfDraft[k]??''))+'"></div>'
+          :k==='early'?'<div class="spc2"><button type="button" class="commission-trigger" data-wf-action="withdraw-picker" data-wf-context="settings" aria-haspopup="dialog" aria-controls="wf-withdraw-overlay">取款费(%) ▾</button><input id="wf-set-early" type="number" readonly data-wf-action="withdraw-picker" data-wf-context="settings" aria-label="取款费(%)" aria-haspopup="dialog" aria-controls="wf-withdraw-overlay" style="cursor:pointer" value="'+(wfDraft.early==='2'?'2':'0')+'"></div>':'<div class="spc2"><label for="wf-set-'+k+'">'+escapeHTML(label(k))+'</label><input id="wf-set-'+k+'" data-wf-setting="'+k+'" type="'+(k==='storage-start'?'date':'number')+'" min="0" step="any" value="'+escapeHTML(String(wfDraft[k]??''))+'"></div>').join('')
         +'</div><p class="fee-note">'+(wfSettingsTab==='warehouse'?'默认值仅供估算；以你的实际仓库报价为准。不计运费与尾程。':'共同参数默认值与 Walmart 一致，平台佣金固定 0%。退款率仅填 DDA 未覆盖的部分。DDA 起算 4%，月费 $49.99、年保费 ¥2,000、月销量 100 是测算参考。取款费：Net 60 为 0%，Quick Pay 为 2%。')+'</p>';
+    }
+    function wfDrawStorageOptions(){
+      const peak=wf('storage-peak').checked;
+      wf('storage-list').innerHTML=WF_STORAGE.map(([,rate,label],i)=>
+        '<div class="referral-row"><button type="button" class="referral-choice" data-wf-action="storage-select" data-wf-rate="'+(rate+(peak?WF_PEAK:0)).toFixed(2)+'"><strong>库龄 '+label+' · '+wfMoney(rate+(peak?WF_PEAK:0))+'/m³/天</strong><span>'+(peak?'含旺季附加费':'基础仓租')+'</span></button></div>'
+      ).join('')+'<div class="referral-row"><button type="button" class="referral-choice" data-wf-action="storage-select"><strong>自定义单价</strong><span>返回后可手填单价</span></button></div>';
+    }
+    function wfOpenStorage(trigger){
+      wfStorageTrigger=trigger;wf('storage-peak').checked=false;wfDrawStorageOptions();
+      wf('storage-overlay').style.display='flex';wf('storage-overlay').querySelector('button').focus();
+    }
+    function wfCloseStorage(){
+      wf('storage-overlay').style.display='none';wfStorageTrigger?.focus();wfStorageTrigger=null;
     }
     function wfOpenWithdraw(trigger){
       wfWithdrawTrigger=trigger;
@@ -6555,9 +6634,14 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
             const preserved=Boolean(cost.value);
             if(!preserved)cost.value=r.data.costPrice;
             if(!r.fromCache)storeERPInCache(r.data,d.searchType);
-            const trace=erpLookupTrace(r.data,r,erpResolvedDimensions(r.data,F.sff.serviceId),true);
+            const dims=erpResolvedDimensions(r.data,F.sff.serviceId);
+            for(const [k,v] of [['weight',r.data.weight],['l',dims.usedLen],['w',dims.usedWid],['h',dims.usedHei]]){
+              const field=tr.querySelector('[data-wf-col='+k+']');
+              if(!field.value&&Number.isFinite(v)&&v>0)field.value=String(v);
+            }
+            const trace=erpLookupTrace(r.data,r,dims,false);
             tr.title=trace.message+(preserved?' · 保留行内已有采购成本':'');
-            cell.textContent=preserved?'已保留手填成本':(trace.warnings.length?'可计算（有提示）':'可计算');
+            cell.textContent=!tr.querySelector('[data-wf-col=weight]').value?'未读取到重量，请手填':preserved?'已保留手填成本':(trace.warnings.length?'已回填（有提示）':'已回填');
           }else cell.textContent='未读取到成本，请手填';
         }
         setTimeout(wfNextBatchLookup,250);return;
@@ -6613,10 +6697,13 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
       wf('sku').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();wfLookup(false);}});
       _erpOn('RESPONSE_ERP_FETCH',wfERPResult);
       wf('batch-file').addEventListener('change',e=>{wfImport(e.target.files[0]);e.target.value='';});
+      wf('storage-peak').addEventListener('change',wfDrawStorageOptions);
       $('wayfair-wrap').addEventListener('input',e=>{
         const k=e.target.id;
         if(e.target.dataset.wfSetting){
-          wfDraft[e.target.dataset.wfSetting]=e.target.validity.badInput?'__invalid__':e.target.value;return;
+          wfDraft[e.target.dataset.wfSetting]=e.target.validity.badInput?'__invalid__':e.target.value;
+          if(k==='wf-set-storage-mode')wf('set-storage-rate').readOnly=e.target.value!=='manual';
+          return;
         }
         if(k==='wf-weight'||k==='wf-weight-lb')wfWeight(k.slice(3));
         if(k==='wf-qty')wfWeight();
@@ -6630,6 +6717,15 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
         wfInvalidate(e.target.closest('#wf-batch-body tr'));
       });
       $('wayfair-wrap').addEventListener('keydown',e=>{
+        if(wf('storage-overlay').style.display==='flex'){
+          if(e.key==='Escape'){e.preventDefault();e.stopPropagation();wfCloseStorage();}
+          if(e.key==='Tab'){
+            const items=[...wf('storage-overlay').querySelectorAll('button,input')];
+            if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus();}
+            else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus();}
+          }
+          return;
+        }
         if(wf('withdraw-overlay').style.display==='flex'){
           if(e.key==='Escape'){e.preventDefault();e.stopPropagation();wfCloseWithdraw();}
           if(e.key==='Tab'){
@@ -6644,6 +6740,7 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
         if(e.key==='Escape'&&wf('batch-sku-dialog').style.display==='flex'){e.stopPropagation();wf('batch-sku-dialog').style.display='none';}
       });
       $('wayfair-wrap').addEventListener('click',e=>{
+        if(e.target===wf('storage-overlay')){wfCloseStorage();return;}
         if(e.target===wf('withdraw-overlay')){wfCloseWithdraw();return;}
         if(e.target===wf('settings-dialog')){wfCloseSettings();return;}
         if(e.target===wf('batch-sku-dialog')){wf('batch-sku-dialog').style.display='none';return;}
@@ -6672,6 +6769,18 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
         if(k==='batch-skus'){wf('batch-skus').value='';wf('batch-sku-dialog').style.display='flex';wf('batch-skus').focus();return;}
         if(k==='batch-skus-close'){wf('batch-sku-dialog').style.display='none';return;}
         if(k==='batch-skus-add')return wfSubmitSkuBatch();
+        if(k==='storage-picker')return wfOpenStorage(b);
+        if(k==='storage-close')return wfCloseStorage();
+        if(k==='storage-select'){
+          const settings=wfStorageTrigger?.dataset.wfContext==='settings',value=b.dataset.wfRate;
+          const rate=wf(settings?'set-storage-rate':'storage-rate');
+          wf(settings?'set-storage-mode':'storage-mode').value='manual';
+          if(value!==undefined)rate.value=value;
+          rate.readOnly=false;
+          if(settings){wfDraft['storage-mode']='manual';wfDraft['storage-rate']=rate.value;}
+          else wfInvalidate();
+          wfCloseStorage();if(value===undefined)rate.focus();return;
+        }
         if(k==='withdraw-picker')return wfOpenWithdraw(b);
         if(k==='withdraw-close')return wfCloseWithdraw();
         if(k==='withdraw-select'){
