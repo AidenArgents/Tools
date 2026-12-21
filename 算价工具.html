@@ -2248,14 +2248,14 @@
 
             <div style="display:flex; gap:12px; align-items:flex-start">
               <div style="flex:1; min-width:0">
-                <div id="wf-erp-status" style="font-size:12px;color:#059669;padding:6px 0;"></div>
+                <div id="wf-erp-status" role="status" aria-live="polite" style="font-size:12px;color:#059669;padding:6px 8px;overflow-wrap:anywhere"></div>
                 </div>
               <div style="width:230px; flex-shrink:0; padding:8px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px">
                 <div style="display:flex;gap:10px;flex-wrap:wrap">
                   <a href="https://erp.lingxing.com/erp/productManage" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#1d4ed8;font-weight:700">产品管理 ↗</a>
                   <a href="https://erp.lingxing.com/erp/bundledProductManage" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#1d4ed8;font-weight:700">捆绑产品 ↗</a>
                 </div>
-                <div style="color:#64748b;font-size:11px;margin-top:5px;line-height:1.6">请保持领星已登录，并重载更新后的 Ianto 插件。支持普通、组合及捆绑产品的 SKU/MSKU。可选全部填充或只填采购成本，重量尺寸仅供查看，不影响 Wayfair 费用。</div>
+                <div style="color:#64748b;font-size:11px;margin-top:5px;line-height:1.6">请保持领星已登录，并重载更新后的 Ianto 插件。支持普通、组合及捆绑产品的 SKU/MSKU；优先填自身数据，缺失项按子件计算。重量和尺寸仅供查看，不参与 Wayfair 算价。</div>
               </div>
             </div>
           </div>
@@ -5902,6 +5902,109 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
       _erpOff('RESPONSE_ERP_FETCH', window.erpFetchHandler);
     }
 
+    function erpLookupTrace(item,res,dimensions,costOnly,batchHasPhysical=false){
+      const {usedLen,usedWid,usedHei,usedLenExpr,usedWidExpr,usedHeiExpr}=dimensions;
+      const valid=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0;
+      const warnings=Array.isArray(item.warnings)?item.warnings:[];
+      const hasExprOp = s => Boolean(s && /[+\-*/]/.test(String(s).replace(/^-/, '')));
+      const kindMap = { normal: '普通产品', combo: '组合产品', bundled: '捆绑产品' };
+      const kindLabel = kindMap[item.productKind] || '产品';
+      const directionLabel = item.fallbackFromSku
+        ? '按 SKU 未命中 → 按 MSKU 命中'
+        : (item.searchType === 'msku' ? '按 MSKU 命中' : '按 SKU 命中');
+      const listLabel = item.listSource === 'bundled_lists' ? '捆绑列表接口' : '产品列表接口';
+      const ownKindPrefix = item.productKind === 'bundled' ? '捆绑' : (item.productKind === 'combo' ? '组合' : '单品');
+
+      let refCostNote = '';
+      if (item.costSource === 'own' && Array.isArray(item.childComposition) && item.childComposition.length
+          && item.childComposition.every(c => typeof c.listCost === 'number' && Number.isFinite(c.listCost))) {
+        const refSum = Number(item.childComposition.reduce((s, c) => s + c.listCost * c.qty, 0).toFixed(6));
+        const refTerms = item.childComposition.map(c => c.qty === 1 ? String(c.listCost) : `${c.listCost}*${c.qty}`).join('+');
+        if (Math.abs(refSum - item.costPrice) > 1e-6) {
+          refCostNote = `；子件参考和 ${refTerms}=￥${refSum}`;
+        }
+      }
+      const costSrcLabel = item.costSource === 'children'
+        ? '下钻子件等式'
+        : (item.costSource === 'msku_zero_fallback' ? 'MSKU无成本兜底为0' : `${ownKindPrefix}自身采购成本${refCostNote}`);
+      const weightSrcMap = {
+        pack_gross: `${ownKindPrefix}自身包装毛重`,
+        spec_net: `${ownKindPrefix}自身单品净重`,
+        children: '下钻子件等式',
+        none: '未填写'
+      };
+      const weightSrcLabel = weightSrcMap[item.weightSource] || (item.ownWeightUsed ? '自身毛重' : '未填写');
+      const dimsSrcMap = {
+        pack_dims: `${ownKindPrefix}自身包装尺寸`,
+        spec_dims: `${ownKindPrefix}自身单品尺寸`,
+        children: '下钻子件智能叠放',
+        none: '未填写'
+      };
+      const dimsSrcLabel = dimsSrcMap[item.dimsSource] || (item.ownDimsUsed ? '自身尺寸' : '未填写');
+
+      const erpWeightText = valid(item.weight)
+        ? weightText(item.weight / 1000) + (hasExprOp(item.weightExpr) ? `（等式 ${item.weightExpr}）` : '')
+        : '未填写';
+      const dimPairs = [[usedLen, usedLenExpr], [usedWid, usedWidExpr], [usedHei, usedHeiExpr]];
+      const dimText = dimPairs.map(([n, ex]) => valid(n) ? (hasExprOp(ex) ? `${shownNumber(n)}[${ex}]` : n) : '未填写').join('×') + 'cm';
+
+      let skuPairNote = '';
+      if (item.sku && item.msku && item.sku !== item.msku) {
+        skuPairNote = `[本地SKU: ${item.sku} | MSKU: ${item.msku}]`;
+      } else if (item.sku) {
+        skuPairNote = `[SKU: ${item.sku}]`;
+      } else if (item.msku) {
+        skuPairNote = `[MSKU: ${item.msku}]`;
+      }
+      const childTrace = Array.isArray(item.components) && item.components.length
+        ? '下钻子件：' + item.components.map(c => {
+            const dir = c.fallbackFromSku ? 'SKU未中→MSKU' : (c.searchType === 'msku' ? '按MSKU' : '按SKU');
+            const ck = c.productKind === 'bundled' ? '捆绑' : (c.productKind === 'combo' ? '组合' : '普通');
+            return `${c.sku}×${c.qty}[${dir}·${ck}]`;
+          }).join(' + ')
+        : (Array.isArray(item.childComposition) && item.childComposition.length
+            ? '包含子件（已用自身，未下钻）：' + item.childComposition.map(c => `${c.sku}×${c.qty}`).join(' + ')
+            : '');
+
+      const costText = '￥' + item.costPrice + (hasExprOp(item.costExpr) ? `（等式 ${item.costExpr}）` : '');
+      const routeLine = `${res.fromCache ? '近期缓存 · ' : ''}${directionLabel} → ${kindLabel}（${listLabel}）${skuPairNote ? ' ' + skuPairNote : ''}`;
+      const dataLine = `成本 ${costText}【${costSrcLabel}】 · 毛重 ${erpWeightText}【${weightSrcLabel}】 · 尺寸 ${dimText}【${dimsSrcLabel}】`
+        + (costOnly ? '（仅回填成本）' : (batchHasPhysical ? '（保留行内已有重量及尺寸）' : ''));
+
+      let message = routeLine + ' · ' + dataLine;
+      if (childTrace) message += ' · ' + childTrace;
+      if (warnings.length) message += ' · ⚠ ' + warnings.join('；');
+      return {routeLine,dataLine,childTrace,message,warnings};
+    }
+    function erpLookupLines(trace){
+      const lines=[
+        `<b>查询方向：</b>${escapeHTML(trace.routeLine)}`,
+        `<b>数据来源：</b>${escapeHTML(trace.dataLine)}`
+      ];
+      if(trace.childTrace)lines.push(`<span style="color:#475569">${escapeHTML(trace.childTrace)}</span>`);
+      if(trace.warnings.length)lines.push(`<span style="color:#b45309">⚠ ${escapeHTML(trace.warnings.join('；'))}</span>`);
+      return lines.join('<br>');
+    }
+    function erpResolvedDimensions(item,rowSffId){
+      const valid=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0;
+      let usedLen = item.length, usedWid = item.width, usedHei = item.height;
+      let usedLenExpr = item.lengthExpr || '', usedWidExpr = item.widthExpr || '', usedHeiExpr = item.heightExpr || '';
+      if (!item.ownDimsUsed && Array.isArray(item.components) && item.components.length
+          && item.components.every(c => valid(c.length) && c.length > 0 && valid(c.width) && c.width > 0 && valid(c.height) && c.height > 0)) {
+        const sffRules = (typeof SFF_TARIFFS !== 'undefined' && SFF_TARIFFS[rowSffId]?.rules) || { maxDim: [57, 45, 35] };
+        const stacked = pickSmartStackAxes(item.components.map(c => ({
+          lRaw: c.lengthExpr || String(Number(c.length.toFixed(6))),
+          wRaw: c.widthExpr || String(Number(c.width.toFixed(6))),
+          hRaw: c.heightExpr || String(Number(c.height.toFixed(6))),
+          lVal: c.length, wVal: c.width, hVal: c.height, qty: c.qty
+        })), sffRules);
+        if (Number.isFinite(stacked.numL) && stacked.numL > 0 && Number.isFinite(stacked.numW) && stacked.numW > 0 && Number.isFinite(stacked.numH) && stacked.numH > 0) {
+          usedLen = stacked.numL; usedWid = stacked.numW; usedHei = stacked.numH;
+          usedLenExpr = stacked.exprL; usedWidExpr = stacked.exprW; usedHeiExpr = stacked.exprH;
+        }
+      }
+      return {usedLen,usedWid,usedHei,usedLenExpr,usedWidExpr,usedHeiExpr};
+    }
     // 领星专用接收器：只接收匹配当前请求的规范化数据。
     window.erpFetchHandler = function (e) {
       const res = e.detail || {}, req = res.reqData || {};
@@ -5984,24 +6087,9 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
         const el = document.getElementById('b' + rowId + '-' + id);
         return el && el.dataset.erpFilled !== '1' && batchFieldNum(rowId, id) > 0;
       });
-      let usedLen = item.length, usedWid = item.width, usedHei = item.height;
-      let usedLenExpr = item.lengthExpr || '', usedWidExpr = item.widthExpr || '', usedHeiExpr = item.heightExpr || '';
-      if (!item.ownDimsUsed && Array.isArray(item.components) && item.components.length
-          && item.components.every(c => valid(c.length) && c.length > 0 && valid(c.width) && c.width > 0 && valid(c.height) && c.height > 0)) {
-        const rowFulfill = isBatch ? $('b' + rowId + '-fulfill')?.value : null;
-        const rowSffId = isBatch && rowFulfill === 'sff' ? ($('b' + rowId + '-sffService')?.value || F?.sff?.serviceId) : F?.sff?.serviceId;
-        const sffRules = (typeof SFF_TARIFFS !== 'undefined' && SFF_TARIFFS[rowSffId]?.rules) || { maxDim: [57, 45, 35] };
-        const stacked = pickSmartStackAxes(item.components.map(c => ({
-          lRaw: c.lengthExpr || String(Number(c.length.toFixed(6))),
-          wRaw: c.widthExpr || String(Number(c.width.toFixed(6))),
-          hRaw: c.heightExpr || String(Number(c.height.toFixed(6))),
-          lVal: c.length, wVal: c.width, hVal: c.height, qty: c.qty
-        })), sffRules);
-        if (Number.isFinite(stacked.numL) && stacked.numL > 0 && Number.isFinite(stacked.numW) && stacked.numW > 0 && Number.isFinite(stacked.numH) && stacked.numH > 0) {
-          usedLen = stacked.numL; usedWid = stacked.numW; usedHei = stacked.numH;
-          usedLenExpr = stacked.exprL; usedWidExpr = stacked.exprW; usedHeiExpr = stacked.exprH;
-        }
-      }
+      const rowFulfill = isBatch ? $('b' + rowId + '-fulfill')?.value : null;
+      const rowSffId = isBatch && rowFulfill === 'sff' ? ($('b' + rowId + '-sffService')?.value || F?.sff?.serviceId) : F?.sff?.serviceId;
+      const {usedLen,usedWid,usedHei,usedLenExpr,usedWidExpr,usedHeiExpr}=erpResolvedDimensions(item,rowSffId);
       if (erpFillMode !== 'cost' && !batchHasPhysical) {
         // 新查询必须覆盖上一次的数据；领星中缺失的重量/尺寸直接清空，避免沿用旧 SKU 数据。
         assign('wt', item.weight, item.weightExpr);
@@ -6009,74 +6097,8 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
         assign('w', usedWid, usedWidExpr);
         assign('h', usedHei, usedHeiExpr);
       }
-      const hasExprOp = s => Boolean(s && /[+\-*/]/.test(String(s).replace(/^-/, '')));
-      const kindMap = { normal: '普通产品', combo: '组合产品', bundled: '捆绑产品' };
-      const kindLabel = kindMap[item.productKind] || '产品';
-      const directionLabel = item.fallbackFromSku
-        ? '按 SKU 未命中 → 按 MSKU 命中'
-        : (item.searchType === 'msku' ? '按 MSKU 命中' : '按 SKU 命中');
-      const listLabel = item.listSource === 'bundled_lists' ? '捆绑列表接口' : '产品列表接口';
-      const ownKindPrefix = item.productKind === 'bundled' ? '捆绑' : (item.productKind === 'combo' ? '组合' : '单品');
-
-      let refCostNote = '';
-      if (item.costSource === 'own' && Array.isArray(item.childComposition) && item.childComposition.length
-          && item.childComposition.every(c => typeof c.listCost === 'number' && Number.isFinite(c.listCost))) {
-        const refSum = Number(item.childComposition.reduce((s, c) => s + c.listCost * c.qty, 0).toFixed(6));
-        const refTerms = item.childComposition.map(c => c.qty === 1 ? String(c.listCost) : `${c.listCost}*${c.qty}`).join('+');
-        if (Math.abs(refSum - item.costPrice) > 1e-6) {
-          refCostNote = `；子件参考和 ${refTerms}=￥${refSum}`;
-        }
-      }
-      const costSrcLabel = item.costSource === 'children'
-        ? '下钻子件等式'
-        : (item.costSource === 'msku_zero_fallback' ? 'MSKU无成本兜底为0' : `${ownKindPrefix}自身采购成本${refCostNote}`);
-      const weightSrcMap = {
-        pack_gross: `${ownKindPrefix}自身包装毛重`,
-        spec_net: `${ownKindPrefix}自身单品净重`,
-        children: '下钻子件等式',
-        none: '未填写'
-      };
-      const weightSrcLabel = weightSrcMap[item.weightSource] || (item.ownWeightUsed ? '自身毛重' : '未填写');
-      const dimsSrcMap = {
-        pack_dims: `${ownKindPrefix}自身包装尺寸`,
-        spec_dims: `${ownKindPrefix}自身单品尺寸`,
-        children: '下钻子件智能叠放',
-        none: '未填写'
-      };
-      const dimsSrcLabel = dimsSrcMap[item.dimsSource] || (item.ownDimsUsed ? '自身尺寸' : '未填写');
-
-      const erpWeightText = valid(item.weight)
-        ? weightText(item.weight / 1000) + (hasExprOp(item.weightExpr) ? `（等式 ${item.weightExpr}）` : '')
-        : '未填写';
-      const dimPairs = [[usedLen, usedLenExpr], [usedWid, usedWidExpr], [usedHei, usedHeiExpr]];
-      const dimText = dimPairs.map(([n, ex]) => valid(n) ? (hasExprOp(ex) ? `${shownNumber(n)}[${ex}]` : n) : '未填写').join('×') + 'cm';
-
-      let skuPairNote = '';
-      if (item.sku && item.msku && item.sku !== item.msku) {
-        skuPairNote = `[本地SKU: ${item.sku} | MSKU: ${item.msku}]`;
-      } else if (item.sku) {
-        skuPairNote = `[SKU: ${item.sku}]`;
-      } else if (item.msku) {
-        skuPairNote = `[MSKU: ${item.msku}]`;
-      }
-      const childTrace = Array.isArray(item.components) && item.components.length
-        ? '下钻子件：' + item.components.map(c => {
-            const dir = c.fallbackFromSku ? 'SKU未中→MSKU' : (c.searchType === 'msku' ? '按MSKU' : '按SKU');
-            const ck = c.productKind === 'bundled' ? '捆绑' : (c.productKind === 'combo' ? '组合' : '普通');
-            return `${c.sku}×${c.qty}[${dir}·${ck}]`;
-          }).join(' + ')
-        : (Array.isArray(item.childComposition) && item.childComposition.length
-            ? '包含子件（已用自身，未下钻）：' + item.childComposition.map(c => `${c.sku}×${c.qty}`).join(' + ')
-            : '');
-
-      const costText = '￥' + item.costPrice + (hasExprOp(item.costExpr) ? `（等式 ${item.costExpr}）` : '');
-      const routeLine = `${res.fromCache ? '近期缓存 · ' : ''}${directionLabel} → ${kindLabel}（${listLabel}）${skuPairNote ? ' ' + skuPairNote : ''}`;
-      const dataLine = `成本 ${costText}【${costSrcLabel}】 · 毛重 ${erpWeightText}【${weightSrcLabel}】 · 尺寸 ${dimText}【${dimsSrcLabel}】`
-        + (erpFillMode === 'cost' ? '（仅回填成本）' : (batchHasPhysical ? '（保留行内已有重量及尺寸）' : ''));
-
-      let message = routeLine + ' · ' + dataLine;
-      if (childTrace) message += ' · ' + childTrace;
-      if (warnings.length) message += ' · ⚠ ' + warnings.join('；');
+      const {routeLine,dataLine,childTrace,message}=erpLookupTrace(item,res,
+        {usedLen,usedWid,usedHei,usedLenExpr,usedWidExpr,usedHeiExpr},erpFillMode==='cost',batchHasPhysical);
       if (isBatch) {
         fillSettle(rowId, warnings.length ? 'warn' : 'ok', message);
         _fillSetBg(rowId, warnings.length ? '#fef08a' : '#f0fdf4', message);
@@ -6087,13 +6109,7 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
         const success = document.getElementById('skuQuerySuccess');
         success.style.display = 'block';
         success.style.color = warnings.length ? '#b45309' : '#059669';
-        const lines = [
-          `<b>查询方向：</b>${escapeHTML(routeLine)}`,
-          `<b>数据来源：</b>${escapeHTML(dataLine)}`
-        ];
-        if (childTrace) lines.push(`<span style="color:#475569">${escapeHTML(childTrace)}</span>`);
-        if (warnings.length) lines.push(`<span style="color:#b45309">⚠ ${escapeHTML(warnings.join('；'))}</span>`);
-        document.getElementById('skuQueryResult').innerHTML = lines.join('<br>');
+        document.getElementById('skuQueryResult').innerHTML=erpLookupLines({routeLine,dataLine,childTrace,warnings});
       }
     };
     // 绑定全局接收中心
@@ -6536,9 +6552,12 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
         if(tr.isConnected&&tr.querySelector('[data-wf-col=sku]').value===sku){
           const cost=tr.querySelector('[data-wf-col=cost]'), cell=tr.querySelector('[data-wf-out]');
           if(r.success&&r.data?.__source==='lingxing'&&Number.isFinite(r.data.costPrice)&&r.data.costPrice>=0){
-            if(!cost.value)cost.value=r.data.costPrice;
+            const preserved=Boolean(cost.value);
+            if(!preserved)cost.value=r.data.costPrice;
             if(!r.fromCache)storeERPInCache(r.data,d.searchType);
-            cell.textContent='可计算';
+            const trace=erpLookupTrace(r.data,r,erpResolvedDimensions(r.data,F.sff.serviceId),true);
+            tr.title=trace.message+(preserved?' · 保留行内已有采购成本':'');
+            cell.textContent=preserved?'已保留手填成本':(trace.warnings.length?'可计算（有提示）':'可计算');
           }else cell.textContent='未读取到成本，请手填';
         }
         setTimeout(wfNextBatchLookup,250);return;
@@ -6547,20 +6566,27 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
       clearTimeout(wfTimer);wfERP=null;
       const status=wf('erp-status'),item=r.data;
       if(wf('sku').value.trim()!==d.sku){status.textContent='SKU 已修改，请重新查询';return;}
-      if(!r.success||item?.__source!=='lingxing'||!Number.isFinite(item.costPrice)||item.costPrice<0){status.textContent=r.error||'领星没有返回有效采购成本';return;}
+      if(!r.success||item?.__source!=='lingxing'||!Number.isFinite(item.costPrice)||item.costPrice<0){
+        status.style.color='#dc2626';status.textContent=r.error||'领星没有返回有效采购成本';return;
+      }
       if(!r.fromCache)storeERPInCache(item,d.searchType);
       wfSetProduct(false);applyExprValue(wf('cost'),item.costPrice,item.costExpr||'');
-      const physical=item.ownDimsUsed||!item.components?.length;
-      for(const [k,x] of Object.entries({weight:item.weight,l:physical?item.length:null,w:physical?item.width:null,h:physical?item.height:null}))
-        if(!wfFillCostOnly)applyExprValue(wf(k),Number.isFinite(x)&&x>0?x:'');
-      if(!wfFillCostOnly)wfWeight();
-      status.textContent='已回填 '+d.sku+'。';wfInvalidate();
+      const dims=erpResolvedDimensions(item,F.sff.serviceId);
+      if(!wfFillCostOnly){
+        for(const [k,value,expr] of [['weight',item.weight,item.weightExpr],['l',dims.usedLen,dims.usedLenExpr],['w',dims.usedWid,dims.usedWidExpr],['h',dims.usedHei,dims.usedHeiExpr]]){
+          applyExprValue(wf(k),Number.isFinite(value)&&value>=0?value:'',expr||'');
+        }
+        wfWeight();
+      }
+      const trace=erpLookupTrace(item,r,dims,wfFillCostOnly);
+      status.style.color=trace.warnings.length?'#b45309':'#059669';
+      status.innerHTML='✓ '+erpLookupLines(trace);wfInvalidate();
     }
     function wfLookup(fresh){
       const sku=wf('sku').value.trim(), status=wf('erp-status');
       if(!sku){status.textContent='请输入领星 SKU / MSKU';return;}
       clearTimeout(wfTimer);const request=createERPRequest(sku,'single',null,'auto');wfERP=request;
-      status.textContent='正在查询领星…';
+      status.style.color='#059669';status.textContent='⏳ 正在通过领星查询产品资料（自动识别 SKU / MSKU）...';
       wfTimer=setTimeout(()=>{if(wfERP?.requestId===request.requestId){wfERP=null;status.textContent='领星未响应，请检查插件与登录状态。';}},40000);
       const cached=fresh?null:readERPFromCache(sku,'sku')||readERPFromCache(sku,'msku')||readERPFromCache(sku,'auto');
       if(cached)wfERPResult({detail:{reqData:request,success:true,data:cached,fromCache:true}});else _erpEmit('REQUEST_ERP_FETCH',request);
