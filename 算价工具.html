@@ -2304,12 +2304,12 @@
           </div>
           <div id="wf-ui-common-fee-grid" class="wf-tile-grid"><div class="pc"><label for="wf-target" title="目标利润率（%）">目标利润率(%)</label><input id="wf-target" type="number" min="0" step="any" placeholder="" value=""></div><div class="pc"><label for="wf-fx" title="汇率（¥/USD）">汇率(￥/USD)</label><input id="wf-fx" type="number" min="0" step="any" placeholder="" value=""></div><div class="pc"><label for="wf-commission" title="固定 0%">佣金(%)</label><input id="wf-commission" type="number" min="0" step="any" placeholder="固定 0%" value="0" readonly></div><div class="pc"><label for="wf-returns" title="DDA 未覆盖部分">退款率(%)</label><input id="wf-returns" type="number" min="0" step="any" placeholder="DDA 未覆盖部分" value=""></div><div class="pc"><label for="wf-fxloss" title="选填">汇损(%)</label><input type="number" min="0" step="any" id="wf-fxloss" aria-label="汇损(%)" placeholder="选填"></div><div class="pc"><label for="wf-inf" title="选填">联盟(%)</label><input type="number" min="0" step="any" id="wf-inf" aria-label="联盟(%)" placeholder="选填"></div><div class="pc"><label for="wf-shipSub" title="通常留空">平台包邮(%)</label><input type="number" min="0" step="any" id="wf-shipSub" aria-label="平台包邮(%)" placeholder="通常留空"></div><div class="pc"><label for="wf-vat" title="选填">VAT(%)</label><input type="number" min="0" step="any" id="wf-vat" aria-label="VAT(%)" placeholder="选填"></div><div class="pc"><label for="wf-orderFee" title="选填">订单处理费(USD/单)</label><input type="number" min="0" step="any" id="wf-orderFee" aria-label="订单处理费(USD/单)" placeholder="选填"></div><div class="pc"><label for="wf-cit" title="选填：按营收测算占比">中国企业所得税(%)</label><input type="number" min="0" step="any" id="wf-cit" aria-label="中国企业所得税(%)" placeholder="选填：按营收测算占比"></div><div class="pc"><label for="wf-packingCNY" title="额外费用，勿重复">打包杂费(￥/单)</label><input type="number" min="0" step="any" id="wf-packingCNY" aria-label="打包杂费(￥/单)" placeholder="额外费用，勿重复"></div><div class="pc"><label for="wf-disc" title="选填">供货折扣(% off)</label><input type="number" min="0" step="any" id="wf-disc" aria-label="供货折扣(% off)" placeholder="选填"></div><div class="pc"><label for="wf-access" title="参考 $49.99；豁免填 0">访问费(USD/月)</label><input id="wf-access" type="number" min="0" step="any" placeholder="参考 $49.99；豁免填 0" value="49.99"></div><div class="pc"><label for="wf-insurance" title="预算 ¥1,500–3,000">责任险(￥/年)</label><input id="wf-insurance" type="number" min="0" step="any" placeholder="预算 ¥1,500–3,000" value="2000"></div><div class="pc"><label for="wf-volume" title="100 件是示例">账号月销量(件)</label><input id="wf-volume" type="number" min="0" step="any" placeholder="100 件是示例" value="100"></div><div class="pc"><label for="wf-dda" title="参考 4%–5%；按合同">DDA(%)</label><input id="wf-dda" type="number" min="0" step="any" placeholder="参考 4%–5%；按合同" value="4"></div><div class="pc"><button type="button" class="commission-trigger" data-wf-action="withdraw-picker" aria-haspopup="dialog" aria-controls="wf-withdraw-overlay" title="点击选择取款费">取款费(%) ▾</button><input id="wf-early" type="number" value="0" readonly aria-label="取款费(%)" data-wf-action="withdraw-picker" aria-haspopup="dialog" aria-controls="wf-withdraw-overlay" style="cursor:pointer"></div></div>
 </div></div><div id="wf-ads-slot" class="wf-slot"><div class="card right-module module-performance" id="wf-performance">
-          <div class="ch"><div class="dot" style="background:#f97316"></div>广告费 <span style="font-size:10px;color:var(--t3);font-weight:400;margin-left:4px">填 ACoS 或 ROAS 任一，自动换算 · 按供货收入分摊</span></div>
+          <div class="ch"><div class="dot" style="background:#f97316"></div>广告费 <span style="font-size:10px;color:var(--t3);font-weight:400;margin-left:4px">填 ACoS 或 ROAS 任一，自动换算 · 不进定价，只从毛利里扣 · 按供货收入计</span></div>
           <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">
             <div class="f" style="flex:1 1 120px"><label>广告占比 ACoS（按供货收入 %）</label><input type="number" id="wf-ads" step="0.1" min="0" placeholder="如 5 或 80"></div>
             <div style="display:flex;align-items:center;height:40px;font-size:20px;font-weight:700;color:#f97316" title="ACoS 与 ROAS 互为倒数，自动换算">⇄</div>
             <div class="f" style="flex:1 1 120px"><label>投入产出比 ROAS</label><input type="number" id="wf-roas" step="0.01" min="0" placeholder="如 20 或 1.25"></div>
-            <div style="flex:1.4 1 180px;align-self:stretch;display:flex;align-items:center"><div style="font-size:11px;color:var(--t3);line-height:1.6;border-left:2.5px solid #f9a825;padding-left:10px">单均广告费 <b style="color:#e07b00">CPA</b> = 供货收入 × ACoS<br>已填广告计入 Wayfair 目标价与利润。<b style="color:var(--t2)">见上下各卡明细</b></div></div>
+            <div style="flex:1.4 1 180px;align-self:stretch;display:flex;align-items:center"><div style="font-size:11px;color:var(--t3);line-height:1.6;border-left:2.5px solid #f9a825;padding-left:10px">单均广告费 <b style="color:#e07b00">CPA</b> = 供货收入 × ACoS<br>广告费从供货利润中扣除。<b style="color:var(--t2)">见上下各卡明细</b></div></div>
           </div>
         </div>
         </div><!-- One shared display-only filter for BOTH result sections; default is all channels selected. -->
@@ -2364,7 +2364,7 @@
         <div class="card right-module module-price" id="wf-ui-price-card">
           <div class="ch">
             <div class="dot" style="background:var(--blue)"></div>计算定价
-            <span style="font-size:10px;color:var(--t3);font-weight:400;margin-left:4px">根据成本和目标利润率计算建议供货价</span>
+            <span style="font-size:10px;color:var(--t3);font-weight:400;margin-left:4px">根据成本和广告前目标利润率计算建议供货价</span>
           </div>
           <div class="module-actions" style="margin-top:4px">
             <button class="btn" data-wf-action="quote" type="button">
@@ -6339,8 +6339,8 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
       const access=n('access','平台访问费'),insurance=n('insurance','责任险'),volume=n('volume','账号月销量',{int:true});
       if((access||insurance)&&!volume)throw Error('已填平台访问费或产品责任险，请填写账号预计月销量');
       const rates=WF_RATES.map(([k,label,key])=>[key,label,n(k,label)/100]);
-      const ads=n('ads','广告费')/100, share=rates.reduce((x,[,,v])=>x+v,ads);
-      if(share>=1)throw Error('各项扣率和广告占比合计须低于 100%');
+      const ads=n('ads','广告费')/100, share=rates.reduce((x,[,,v])=>x+v,0);
+      if(share>=1)throw Error('除广告外的各项扣率合计须低于 100%');
       if(target>=1)throw Error('目标利润率须低于 100%');
       const discount=n('disc','供货折扣')/100;
       if(discount>=1)throw Error('供货折扣须低于 100%');
@@ -6409,8 +6409,9 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
       const rows=fixed.concat(d.rates.map(([key,label,v])=>wfCell(key,label,revenue*v)));
       const fixedTotal=fixed.reduce((x,r)=>x+r.amount,0),ad=revenue*d.ads;
       const profit=revenue-rows.reduce((x,r)=>x+r.amount,0),afterAd=profit-ad;
-      const even=wfPriceUp(fixedTotal/q/(1-d.share)),quote=d.share+d.target<1?wfPriceUp(fixedTotal/q/(1-d.share-d.target)):null;
-      if(![even,quote??0,revenue,afterAd].every(Number.isFinite))throw Error('金额超出计算范围，请核对输入');
+      const evenDen=1-d.share-d.ads,quoteDen=1-d.share-d.target;
+      const even=evenDen>1e-12?wfPriceUp(fixedTotal/q/evenDen):null,quote=quoteDen>1e-12?wfPriceUp(fixedTotal/q/quoteDen):null;
+      if(![even??0,quote??0,revenue,afterAd].every(Number.isFinite))throw Error('金额超出计算范围，请核对输入');
       return {q,revenue,rows,profit,afterAd,ad,even,quote,fixedTotal};
     }
     // Presentation only: retain the original ledger and numeric totals.
@@ -6454,17 +6455,17 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
         <div class="rbk">${wfBreakdownView(x,x.revenue,d.fx)}</div></div>`;
     }
     function wfCardQuote(x,input,d){
-      const card='<div class="rc rcb"><div class="rl">Wayfair · 第三方海外仓</div><div class="rs2">含已填广告及仓库费用 · 佣金 0%</div>';
+      const card='<div class="rc rcb"><div class="rl">Wayfair · 第三方海外仓</div><div class="rs2">广告不参与定价 · 仓库费用已计入 · 佣金 0%</div>';
       const copy=(label,value)=>`<button type="button" class="price-copy-btn" data-wf-copy="${fmt(value)}"><div class="pcl">${label} · 点击复制</div><div class="pcv rcb">USD ${fmt(value)}</div></button>`;
-      const even=`<button type="button" class="commission-trigger" data-wf-copy="${fmt(x.even)}"><span class="pcl">保本供货价 USD ${fmt(x.even)}/件（点击复制）</span></button>`;
-      if(x.quote===null)return card+`<div class="rbg">目标利润率不可达：扣率与目标利润率合计 ≥100%。<br>${even}</div></div>`;
+      const even=x.even===null?'<span class="fee-note">广告后无法保本</span>':`<button type="button" class="commission-trigger" data-wf-copy="${fmt(x.even)}"><span class="pcl">广告后保本供货价 USD ${fmt(x.even)}/件（点击复制）</span></button>`;
+      if(x.quote===null)return card+`<div class="rbg">广告前目标利润率不可达：非广告扣率与目标利润率合计 ≥100%。<br>${even}</div></div>`;
       const order=x.quote*x.q;
       const original=wfPriceUp(x.quote/(1-d.discount));
       const priced=wayfairModel({...input,total:order,fromTotal:true},d);
       return card+`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px">
         ${copy('建议供货价（整单）',order)}${copy('折前供货价（整单）',original*x.q)}</div>
         <div class="fee-note" style="margin-bottom:8px"><button type="button" class="commission-trigger" data-wf-copy="${fmt(x.quote)}"><span class="pcl">建议单件供货价 USD ${fmt(x.quote)}（点击复制）</span></button> × ${x.q} 件 · ${even}</div>
-        <div class="rbg">${wfResultBasis(x,input,d)}<br>目标利润率 ${fmt(d.target*100)}% · 单件固定成本 ${wfMoney(x.fixedTotal/x.q)}${d.discount>0?' · 折前价按供应商折扣 '+fmt(d.discount*100)+'% 反推（非消费者 MSRP）':''}</div>
+        <div class="rbg">${wfResultBasis(x,input,d)}<br>目标利润率（广告前） ${fmt(d.target*100)}% · 单件固定成本 ${wfMoney(x.fixedTotal/x.q)}${d.discount>0?' · 折前价按供应商折扣 '+fmt(d.discount*100)+'% 反推（非消费者 MSRP）':''}</div>
         <div class="rbk">${wfBreakdownView(priced,order,d.fx)}<div class="rr bld"><span>供货收入（整单）</span><span>USD ${fmt(order)}</span></div></div></div>`;
     }
     let wfPricingProduct=null;
@@ -6599,7 +6600,7 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
           const v=wfRowValues(tr);if(!v.sku&&!v.cost&&!v.price)continue;
           const x=wayfairModel(v,d), display=[x.quote===null?'不可达':wfMoney(x.quote)+'/件',x.revenue?wfMoney(x.afterAd)+' / '+(x.afterAd/x.revenue*100).toFixed(2)+'%':'—'];
           tr.querySelectorAll('[data-wf-out]').forEach((td,i)=>td.textContent=display[i]);
-          tr._wfResult=[x.quote??'不可达',x.even,x.revenue?Number(x.afterAd.toFixed(2)):'',''];good++;
+          tr._wfResult=[x.quote??'不可达',x.even??'不可达',x.revenue?Number(x.afterAd.toFixed(2)):'',''];good++;
         }catch(e){
           tr.querySelector('[data-wf-out]').textContent=e.message;tr._wfResult=['','','',e.message];bad++;
         }
@@ -6609,7 +6610,7 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
     function wfExportRows(template){
       try{
         const h=WF_COLS.map(x=>x[1]);
-        const rows=template?[h,['示例 SKU',35,140,33,25,33,1,14.99]]:[[...h,'建议供货价（USD/件）','保本（USD/件）','广告后利润（USD/单）','错误']];
+        const rows=template?[h,['示例 SKU',35,140,33,25,33,1,14.99]]:[[...h,'建议供货价（USD/件）','广告后保本（USD/件）','广告后利润（USD/单）','错误']];
         if(!template)for(const tr of wf('batch-body').rows){
           const v=wfRowValues(tr);if(v.sku||v.cost||v.price)rows.push([...Object.values(v),...(tr._wfResult||['','','','请先运行批量计算'])]);
         }
