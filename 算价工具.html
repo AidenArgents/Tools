@@ -2479,6 +2479,8 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
 #wayfair-wrap .wfr:empty{display:none}
 #wayfair-wrap .err.wfr:not(:empty){display:block}
 #wayfair-wrap .wf-one-route{grid-template-columns:minmax(0,1fr)}
+#wayfair-wrap .wf-fee-group+.wf-fee-group{margin-top:10px}
+#wayfair-wrap .wf-fee-group-title{font-size:11px;font-weight:700;color:var(--t2);padding:4px 0;margin-bottom:3px;border-bottom:1px solid var(--bd)}
 @media(max-width:1100px){
   #wayfair-wrap .rev-channel-pair .breakdown-grid{grid-template-columns:minmax(0,1fr)}
   #wayfair-wrap .rev-channel-pair .breakdown-grid > div:last-child{justify-self:center}
@@ -4604,13 +4606,12 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
         <span style="font-size:10px;color:var(--t3)">${revenue > 0 ? ' ' + fmt(row.amount / revenue * 100) + '%' : ''}</span></span>
         <span>USD ${fmt(row.amount)} <small style="color:var(--t3)">≈￥${fmt(row.amount * rate)}</small></span></div>`).join('');
     }
-    function breakdownView(result, revenue, rate) {
+    function breakdownView(result, revenue, rate, groupedFees = null) {
       const profitLabel = result.ad > 0 ? '利润（广告后）' : '利润';
       const slices = result.rows.map(row => ({ val: row.amount, label: row.label, color: COLORS[row.key] }));
       slices.push({ val: Math.max(0, result.afterAd), label: profitLabel, color: COLORS.profit });
       if (result.ad > 0) slices.push({ val: result.ad, label: '广告费', color: COLORS.ad });
-      return `<div data-pie-scope class="breakdown-grid"><div>${feeRows(result.rows, revenue, rate)}
-        ${result.ad > 0 ? `<div class="rr" data-pie-key="广告费"><span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:${COLORS.ad};margin-right:5px"></i>广告费<span style="font-size:10px;color:var(--t3)">${revenue > 0 ? ' ' + fmt(result.ad / revenue * 100) + '%' : ''}</span></span><span>USD ${fmt(result.ad)} <small style="color:var(--t3)">≈￥${fmt(result.ad * rate)}</small></span></div>` : ''}
+      return `<div data-pie-scope class="breakdown-grid"><div>${groupedFees ?? (feeRows(result.rows, revenue, rate) + (result.ad > 0 ? `<div class="rr" data-pie-key="广告费"><span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:${COLORS.ad};margin-right:5px"></i>广告费<span style="font-size:10px;color:var(--t3)">${revenue > 0 ? ' ' + fmt(result.ad / revenue * 100) + '%' : ''}</span></span><span>USD ${fmt(result.ad)} <small style="color:var(--t3)">≈￥${fmt(result.ad * rate)}</small></span></div>` : ''))}
         <div class="rr bld kpi" data-pie-key="${result.ad > 0 ? '利润（广告前）' : '利润'}"><span>利润${result.ad > 0 ? '（广告前）' : ''}</span><span class="${result.profit < 0 ? 'negative' : ''}">USD ${fmtProfit(result.profit)}<small class="kpi-cny">≈￥${fmtProfit(result.profit * rate)}</small></span></div>
         ${result.ad > 0 ? `<div class="rr bld kpi"><span>毛利率（广告前）</span><span class="${result.profit < 0 ? 'negative' : ''}">${revenue > 0 ? fmtProfit(result.profit / revenue * 100) : '0.00'}%</span></div>
         <div class="rr bld kpi" data-pie-key="利润（广告后）"><span>利润（广告后）</span><span class="${result.afterAd < 0 ? 'negative' : ''}">USD ${fmtProfit(result.afterAd)}<small class="kpi-cny">≈￥${fmtProfit(result.afterAd * rate)}</small></span></div>` : ''}
@@ -6381,6 +6382,32 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
       if(![even,quote??0,revenue,afterAd].every(Number.isFinite))throw Error('金额超出计算范围，请核对输入');
       return {q,revenue,rows,profit,afterAd,ad,even,quote,fixedTotal};
     }
+    // Presentation only: retain the original ledger and numeric totals.
+    const WF_FEE_NAMES={
+      'Wayfair 预付面单处理费（暂估）':'面单处理费',
+      '顺丰出库操作费':'三方仓出库操作费',
+      '仓库包材':'三方仓包材',
+      '额外打包杂费':'打包杂费',
+      '散货卸货分摊':'三方仓散货卸货',
+      '入库清点上架':'三方仓入库上架',
+      '退款率预估（DDA 未覆盖）':'退款率预估',
+      '中国企业所得税（营收分摊）':'中国企业所得税'
+    };
+    const WF_PLATFORM_DISPLAY=['平台访问费分摊','产品责任险分摊','DDA','取款费（提前回款）'];
+    const WF_WAREHOUSE_DISPLAY=['三方仓出库操作费','面单处理费','三方仓包材','三方仓散货卸货','三方仓入库上架','仓租分摊','其他成本'];
+    function wfBreakdownView(result,revenue,rate){
+      const rows=result.rows.map(row=>({...row,label:WF_FEE_NAMES[row.label]||row.label}));
+      const ordered=labels=>labels.map(label=>rows.find(row=>row.label===label)).filter(Boolean);
+      const platform=ordered(WF_PLATFORM_DISPLAY),warehouse=ordered(WF_WAREHOUSE_DISPLAY);
+      const common=rows.filter(row=>!platform.includes(row)&&!warehouse.includes(row));
+      if(result.ad>0)common.push(wfCell('ad','广告费',result.ad));
+      const groups=[['通用费用',common],['Wayfair 专属费用',platform],['三方仓费用',warehouse]];
+      const groupedFees=groups.map(([title,entries])=>{
+        const html=feeRows(entries,revenue,rate);
+        return html?'<section class="wf-fee-group"><div class="wf-fee-group-title">'+title+'</div>'+html+'</section>':'';
+      }).join('');
+      return breakdownView({...result,rows},revenue,rate,groupedFees);
+    }
     function wfResultBasis(x,input,d){
       const g=wfNum(input.weight,'单件重量 (g)',{required:true,positive:true,expression:true});
       const rent=d.storage.days===0?'仓租 0 天':('在仓 '+d.storage.days+' 天'+(d.storage.manual?' · 手动仓租':' · '+escapeHTML(d.storage.start)+' 起'));
@@ -6393,7 +6420,7 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
         <div class="rs2" style="color:${net<0?'var(--red)':'var(--green)'}">${net<0?'亏损':'盈利'} · USD ${fmtProfit(net)}</div>
         <div class="rbg">${wfResultBasis(x,input,d)}</div>
         <div class="rr bld"><span>供货收入（整单）</span><span>USD ${fmt(x.revenue)}</span></div>
-        <div class="rbk">${breakdownView(x,x.revenue,d.fx)}</div></div>`;
+        <div class="rbk">${wfBreakdownView(x,x.revenue,d.fx)}</div></div>`;
     }
     function wfCardQuote(x,input,d){
       const card='<div class="rc rcb"><div class="rl">Wayfair · 第三方海外仓</div><div class="rs2">含已填广告及仓库费用 · 佣金 0%</div>';
@@ -6407,7 +6434,7 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
         ${copy('建议供货价（整单）',order)}${copy('折前供货价（整单）',original*x.q)}</div>
         <div class="fee-note" style="margin-bottom:8px"><button type="button" class="commission-trigger" data-wf-copy="${fmt(x.quote)}"><span class="pcl">建议单件供货价 USD ${fmt(x.quote)}（点击复制）</span></button> × ${x.q} 件 · ${even}</div>
         <div class="rbg">${wfResultBasis(x,input,d)}<br>目标利润率 ${fmt(d.target*100)}% · 单件固定成本 ${wfMoney(x.fixedTotal/x.q)}${d.discount>0?' · 折前价按供应商折扣 '+fmt(d.discount*100)+'% 反推（非消费者 MSRP）':''}</div>
-        <div class="rbk">${breakdownView(priced,order,d.fx)}<div class="rr bld"><span>供货收入（整单）</span><span>USD ${fmt(order)}</span></div></div></div>`;
+        <div class="rbk">${wfBreakdownView(priced,order,d.fx)}<div class="rr bld"><span>供货收入（整单）</span><span>USD ${fmt(order)}</span></div></div></div>`;
     }
     function renderWayfair(mode){
       const quoteMode=mode==='quote',error=wf(quoteMode?'quote-error':'form-error'),result=wf(quoteMode?'quote':'result');
