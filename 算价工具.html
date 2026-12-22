@@ -2322,21 +2322,34 @@
           <div class="ch">
             <div class="dot" style="background:var(--pur)"></div>反推利润 <span style="font-size:10px;color:var(--t3);font-weight:400;margin-left:4px">填入供货价 → 计算真实盈利</span>
           </div>
-          <div class="rev-input-groups" style="grid-template-columns:1fr">
+          <div class="rev-input-groups">
             <div class="rev-price-group">
-              <div class="rev-group-title">供货价 <span>USD · 单一报价</span></div>
+              <div class="rev-group-title">价格 1 <span>默认计算</span></div>
               <div class="rev-price-pair">
                 <div class="f">
-                  <label for="wf-price">单价 (<span id="wf-ui-rev-cu">USD</span>)</label>
+                  <label for="wf-price">单价 (USD)</label>
                   <input type="number" id="wf-price" step="0.01" min="0" placeholder="单件供货价">
                 </div>
                 <div class="f">
-                  <label for="wf-total">总价 (<span id="wf-ui-rev-cu3">USD</span>)</label>
+                  <label for="wf-total">总价 (USD)</label>
                   <input type="number" id="wf-total" step="0.01" min="0" placeholder="整单供货价">
                 </div>
               </div>
             </div>
+            <div class="rev-price-group">
+              <div class="rev-group-title">价格 2 <span>选填 · 填写后并排比较</span></div>
+              <div class="rev-price-pair">
+                <div class="f">
+                  <label for="wf-price-2">单价 (USD)</label>
+                  <input type="number" id="wf-price-2" step="0.01" min="0" placeholder="第二个单件供货价（选填）">
+                </div>
+                <div class="f">
+                  <label for="wf-total-2">总价 (USD)</label>
+                  <input type="number" id="wf-total-2" step="0.01" min="0" placeholder="第二个整单供货价（选填）">
+                </div>
+              </div>
             </div>
+          </div>
           <div class="module-actions">
           <button class="btn" style="background:var(--pur)" data-wf-action="reverse" type="button">
             <svg width="13" height="13" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -2345,7 +2358,7 @@
             反推计算
           </button>
           </div>
-          <div class="err wfr" id="wf-form-error" role="alert"></div><div id="wf-result" class="rg module-results wfr" aria-live="polite"></div>
+          <div class="err wfr" id="wf-form-error" role="alert"></div><div id="wf-result" class="rg module-results wfr wf-one-route" aria-live="polite"></div>
         </div>
         <!-- 计算定价：按钮和结果放在同一个独立模块 -->
         <div class="card right-module module-price" id="wf-ui-price-card">
@@ -2361,9 +2374,7 @@
             </button>
           </div>
           <div class="err wfr" id="wf-quote-error" role="alert"></div>
-          <div id="wf-ui-reswrap" class="module-results">
-            <div class="rg module-results wfr" id="wf-quote" aria-live="polite"></div>
-          </div>
+          <div class="rg module-results wfr wf-one-route" id="wf-quote" aria-live="polite"></div>
         </div>
         
       </div>
@@ -2466,6 +2477,12 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
 #wayfair-wrap .wf-tile-grid .pc{min-width:0;width:100%}
 #wayfair-wrap .kit-row{display:grid;grid-template-columns:minmax(70px,1.2fr) minmax(55px,1fr) minmax(55px,1fr) 55px 30px;gap:6px;margin-bottom:5px}
 #wayfair-wrap .wfr:empty{display:none}
+#wayfair-wrap .err.wfr:not(:empty){display:block}
+#wayfair-wrap .wf-one-route{grid-template-columns:minmax(0,1fr)}
+@media(max-width:1100px){
+  #wayfair-wrap .rev-channel-pair .breakdown-grid{grid-template-columns:minmax(0,1fr)}
+  #wayfair-wrap .rev-channel-pair .breakdown-grid > div:last-child{justify-self:center}
+}
 #wayfair-wrap .err:not(:empty){display:block}
 #wayfair-wrap .s-tabs button.active{color:var(--blue);border-bottom-color:var(--blue)}
 #wayfair-wrap .s-body .srow{margin-bottom:12px}
@@ -6260,8 +6277,10 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
       ['dda','DDA','refund'],['early','取款费（提前回款）','fxloss']
     ];
     const wf=k=>$('wf-'+k);
-    let wfSaved={...WF_DEFAULTS},wfKit=false,wfPriceInput='price',wfERP=null,wfTimer=null;
+    let wfSaved={...WF_DEFAULTS},wfKit=false,wfERP=null,wfTimer=null;
     let wfSingleCost='',wfFillCostOnly=false,wfDraft=null,wfSettingsTab='common',wfWithdrawTrigger=null;
+    const wfPriceInputs={1:'price',2:'price'};
+    const wfPriceKey=(k,group)=>k+(group===2?'-2':'');
     const wfBatchQueue=[];let wfBatchLookup=null;
     const wfCell=(key,label,amount)=>({key,label,amount});
     const wfPriceUp=v=>Math.ceil(v*100-1e-9)/100;
@@ -6362,30 +6381,56 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
       if(![even,quote??0,revenue,afterAd].every(Number.isFinite))throw Error('金额超出计算范围，请核对输入');
       return {q,revenue,rows,profit,afterAd,ad,even,quote,fixedTotal};
     }
-    function wfCardReverse(x,d){
-      return '<div class="rc rcp"><div class="rl">Wayfair · 第三方海外仓</div><div class="rs2">广告后 '+wfMoney(x.afterAd)+' · 整单 '+x.q+' 件 · 佣金 0%</div>'
-        +'<div class="rr bld"><span>供货收入（整单）</span><span>USD '+x.revenue.toFixed(2)+'</span></div>'
-        +'<div class="rbk">'+breakdownView(x,x.revenue,d.fx)+'</div></div>';
+    function wfResultBasis(x,input,d){
+      const g=wfNum(input.weight,'单件重量 (g)',{required:true,positive:true,expression:true});
+      const rent=d.storage.days===0?'仓租 0 天':('在仓 '+d.storage.days+' 天'+(d.storage.manual?' · 手动仓租':' · '+escapeHTML(d.storage.start)+' 起'));
+      return '整单含 '+x.q+' 件 · 实际总重 '+weightText(g*x.q/1000)+'<br>顺丰洛杉矶 L01 · '+rent+' · 佣金 0%';
     }
-    function wfCardQuote(x,d){
-      const priced=x.quote===null?null:x.quote*x.q;
+    function wfCardReverse(x,input,d,group,compare){
+      const net=x.afterAd;
+      return `<div class="rc rcp" data-rev-group="${group}">
+        <div class="rl">第三方海外仓 · ${compare?'价格 '+group:'反推利润'}</div>
+        <div class="rs2" style="color:${net<0?'var(--red)':'var(--green)'}">${net<0?'亏损':'盈利'} · USD ${fmtProfit(net)}</div>
+        <div class="rbg">${wfResultBasis(x,input,d)}</div>
+        <div class="rr bld"><span>供货收入（整单）</span><span>USD ${fmt(x.revenue)}</span></div>
+        <div class="rbk">${breakdownView(x,x.revenue,d.fx)}</div></div>`;
+    }
+    function wfCardQuote(x,input,d){
       const card='<div class="rc rcb"><div class="rl">Wayfair · 第三方海外仓</div><div class="rs2">含已填广告及仓库费用 · 佣金 0%</div>';
-      const numbers='<div class="g2"><button type="button" class="price-copy-btn" data-wf-copy="'+(x.quote===null?'':x.quote.toFixed(2))+'"><div class="pcl">建议供货价 · 点击复制</div><div class="pcv rcb">'+(x.quote===null?'不可达':wfMoney(x.quote)+'/件')+'</div></button><div class="price-copy-btn"><div class="pcl">保本供货价</div><div class="pcv rcb">'+wfMoney(x.even)+'/件</div></div></div>';
-      return card+numbers+'<div class="rbg">目标利润率 '+(d.target*100).toFixed(2)+'% · 单件固定成本 '+wfMoney(x.fixedTotal/x.q)
-        +(priced===null?' · 扣率与目标利润率合计 ≥100%':' · 整单建议供货价 '+wfMoney(priced))+'</div>'
-        +(priced!==null&&d.discount>0?'<div class="fee-note">按 '+(d.discount*100).toFixed(2)+'% 供应商折扣反推折前供货价：'+wfMoney(wfPriceUp(x.quote/(1-d.discount)))+'/件（仅参考，非消费者 MSRP）</div>':'')+'</div>';
+      const copy=(label,value)=>`<button type="button" class="price-copy-btn" data-wf-copy="${fmt(value)}"><div class="pcl">${label} · 点击复制</div><div class="pcv rcb">USD ${fmt(value)}</div></button>`;
+      const even=`<button type="button" class="commission-trigger" data-wf-copy="${fmt(x.even)}"><span class="pcl">保本供货价 USD ${fmt(x.even)}/件（点击复制）</span></button>`;
+      if(x.quote===null)return card+`<div class="rbg">目标利润率不可达：扣率与目标利润率合计 ≥100%。<br>${even}</div></div>`;
+      const order=x.quote*x.q;
+      const original=wfPriceUp(x.quote/(1-d.discount));
+      const priced=wayfairModel({...input,total:order,fromTotal:true},d);
+      return card+`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px">
+        ${copy('建议供货价（整单）',order)}${copy('折前供货价（整单）',original*x.q)}</div>
+        <div class="fee-note" style="margin-bottom:8px"><button type="button" class="commission-trigger" data-wf-copy="${fmt(x.quote)}"><span class="pcl">建议单件供货价 USD ${fmt(x.quote)}（点击复制）</span></button> × ${x.q} 件 · ${even}</div>
+        <div class="rbg">${wfResultBasis(x,input,d)}<br>目标利润率 ${fmt(d.target*100)}% · 单件固定成本 ${wfMoney(x.fixedTotal/x.q)}${d.discount>0?' · 折前价按供应商折扣 '+fmt(d.discount*100)+'% 反推（非消费者 MSRP）':''}</div>
+        <div class="rbk">${breakdownView(priced,order,d.fx)}<div class="rr bld"><span>供货收入（整单）</span><span>USD ${fmt(order)}</span></div></div></div>`;
     }
     function renderWayfair(mode){
       const quoteMode=mode==='quote',error=wf(quoteMode?'quote-error':'form-error'),result=wf(quoteMode?'quote':'result');
-      error.textContent='';result.replaceChildren();
+      error.textContent='';result.replaceChildren();result.classList.remove('rev-compare');
       if(!wf('show-route').checked)return;
       try{
+        if(!quoteMode&&!wfHasReversePrice(1))throw Error('请先填写价格 1，价格 2 可选填');
         if(wfKit&&!wfUpdateKit())throw Error('请填写组合装配件成本和数量');
-        const d=wayfairRead(),x=wayfairModel({cost:wf('cost').value,qty:wf('qty').value,
-          ...Object.fromEntries(['weight','l','w','h'].map(k=>[k,wf(k).value])),
-          price:quoteMode?'':wf('price').value,total:quoteMode?'':wf('total').value,fromTotal:!quoteMode&&wfPriceInput==='total'},d);
-        if(!quoteMode&&x.revenue<=0)throw Error('请填写大于 0 的供货价');
-        result.innerHTML=quoteMode?wfCardQuote(x,d):wfCardReverse(x,d);
+        const d=wayfairRead(),input=Object.fromEntries(['cost','qty','weight','l','w','h'].map(k=>[k,wf(k).value]));
+        if(quoteMode){
+          result.innerHTML=wfCardQuote(wayfairModel(input,d),input,d);
+          return;
+        }
+        const groups=[1,2].filter(wfHasReversePrice),compare=groups.length===2;
+        const cards=groups.map(group=>{
+          const p=wf(wfPriceKey('price',group)),t=wf(wfPriceKey('total',group)),fromTotal=wfPriceInputs[group]==='total';
+          const source=fromTotal?t:p;
+          if(source.validity.badInput||!(Number(source.value)>0))throw Error('价格 '+group+' 必须填写有效的正数');
+          const x=wayfairModel({...input,price:p.value,total:t.value,fromTotal},d);
+          return wfCardReverse(x,input,d,group,compare);
+        }).join('');
+        result.classList.toggle('rev-compare',compare);
+        result.innerHTML=compare?'<div class="rev-channel-block"><div class="rev-channel-title">第三方海外仓 · 两组供货价对比</div><div class="rev-channel-pair">'+cards+'</div></div>':cards;
       }catch(e){error.textContent=e.message;}
     }
     function wfInvalidate(row){
@@ -6396,9 +6441,17 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
         for(const t of tr.querySelectorAll('[data-wf-out]'))t.textContent='—';
       }
     }
-    function wfSyncPrice(){
-      const q=Number(wf('qty').value),source=wf(wfPriceInput),dest=wf(wfPriceInput==='price'?'total':'price');
-      dest.value=source.value!==''&&q>0&&Number.isFinite(+source.value)?(+source.value*(wfPriceInput==='price'?q:1/q)).toFixed(2):'';
+    function wfHasReversePrice(group){
+      return ['price','total'].some(k=>{
+        const e=wf(wfPriceKey(k,group));
+        return e.validity.badInput||e.value!=='';
+      });
+    }
+    function wfSyncPrice(group){
+      const q=Number(wf('qty').value||1),kind=wfPriceInputs[group];
+      const source=wf(wfPriceKey(kind,group)),dest=wf(wfPriceKey(kind==='price'?'total':'price',group));
+      const converted=Number(source.value)*(kind==='price'?q:1/q);
+      dest.value=source.value!==''&&q>0&&Number.isFinite(converted)?converted.toFixed(2):'';
     }
     function wfAddKit(){
       const node=document.createElement('div');node.className='kit-row';
@@ -6720,8 +6773,12 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
         if(k==='wf-weight'||k==='wf-weight-lb')wfWeight(k.slice(3));
         if(k==='wf-qty')wfWeight();
         if(k==='wf-show-route')wfInvalidate();
-        if(k==='wf-price'||k==='wf-total')wfPriceInput=k.slice(3);
-        if(['wf-price','wf-total','wf-qty'].includes(k))wfSyncPrice();
+        const priceField=/^wf-(price|total)(-2)?$/.exec(k);
+        if(priceField){
+          const group=priceField[2]?2:1;
+          wfPriceInputs[group]=priceField[1];wfSyncPrice(group);
+        }
+        if(k==='wf-qty')for(const group of [1,2])wfSyncPrice(group);
         if(k==='wf-ads'||k==='wf-roas'){
           const x=Number(e.target.value);wf(k==='wf-ads'?'roas':'ads').value=x>0?+(100/x).toFixed(5):'';
         }
