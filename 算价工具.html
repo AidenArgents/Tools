@@ -6385,16 +6385,16 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
     // Presentation only: retain the original ledger and numeric totals.
     const WF_FEE_NAMES={
       'Wayfair 预付面单处理费（暂估）':'面单处理费',
-      '顺丰出库操作费':'三方仓出库操作费',
-      '仓库包材':'三方仓包材',
+      '顺丰出库操作费':'出库操作费',
+      '仓库包材':'包材',
       '额外打包杂费':'打包杂费',
-      '散货卸货分摊':'三方仓散货卸货',
-      '入库清点上架':'三方仓入库上架',
+      '散货卸货分摊':'散货卸货',
+      '入库清点上架':'入库上架',
       '退款率预估（DDA 未覆盖）':'退款率预估',
       '中国企业所得税（营收分摊）':'中国企业所得税'
     };
     const WF_PLATFORM_DISPLAY=['平台访问费分摊','产品责任险分摊','DDA','取款费（提前回款）'];
-    const WF_WAREHOUSE_DISPLAY=['三方仓出库操作费','面单处理费','三方仓包材','三方仓散货卸货','三方仓入库上架','仓租分摊','其他成本'];
+    const WF_WAREHOUSE_DISPLAY=['出库操作费','面单处理费','包材','散货卸货','入库上架','仓租分摊','其他成本'];
     function wfBreakdownView(result,revenue,rate){
       const rows=result.rows.map(row=>({...row,label:WF_FEE_NAMES[row.label]||row.label}));
       const ordered=labels=>labels.map(label=>rows.find(row=>row.label===label)).filter(Boolean);
