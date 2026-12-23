@@ -64,4 +64,71 @@ r=simulated(false,true);assert.equal(r.cost,'19');assert.equal(r.weight,'315');a
 checks+=14;
 check(main.includes('wfQuoteFigures(x,d)'), 'Wayfair quote figures used for both modes');
 check(main.includes('wfRefreshSettingsStorage()'),'Wayfair settings uses shared storage forecast');
+// 2026-12-23 fixes: legacy Wayfair dead code removed from Amazon template
+for(let token of ['wayfair-wrap','wf-target','href="#wayfair"','renderWayfair','initializeWayfair'])check(!child.includes(token),'Amazon template has no legacy Wayfair '+token);
+check(child.includes('wholesale-wrap')&&child.includes('initializeWholesale'),'Amazon template keeps wholesale page');
+// Batch export filenames distinguish platform
+check(main.includes("'Walmart_批量模板.xlsx'")&&main.includes("'Walmart_批量结果.xlsx'"),'Walmart batch export filenames');
+check(child.includes("'Amazon_批量模板.xlsx'")&&child.includes("'Amazon_批量结果.xlsx'"),'Amazon batch export filenames');
+check(!main.includes('美国算价_批量')&&!child.includes('美国算价_批量'),'no colliding batch export filenames');
+// SKU change clears stale ERP values (helpers in all three platforms)
+for(let [name,s] of [['Walmart',main],['Amazon',child]]){
+  check(s.includes('function clearStaleErpBatchRow(')&&s.includes('function clearStaleErpSingle('),name+' stale ERP clearing helpers');
+  check(s.includes("erpRow.dataset.erpSku = req.sku")&&s.includes("erpSkuInput.dataset.erpSku = req.sku"),name+' records ERP SKU ownership');
+}
+check(main.includes('function wfClearStaleErpBatch(')&&main.includes('function wfClearStaleErpSingle('),'Wayfair stale ERP clearing helpers');
+// Behavioral: clearing drops ERP-filled cost/dims, preserves manual weight, clears results
+const clearCode=span(main,'    function clearErpFilledFields(','\n    // 4. 批量查询触发');
+const mk=(value,erp)=>({value,dataset:erp?{erpFilled:'1'}:{},hasAttribute:()=>true});
+const clearEls={'b1-sku':mk('NEW'),'b1-cost':mk('35',1),'b1-wt':mk('400'),'b1-wtlb':mk('0.88'),'b1-l':mk('33',1),'b1-w':mk('25',1),'b1-h':mk('33',1)};
+const clearCell={textContent:'USD 18.72',title:'x'};
+const clearRow={dataset:{erpSku:'OLD'},_erpVolumeBasis:{volume:1},querySelectorAll:()=>[clearCell]};
+clearEls['batch-row-1']=clearRow;
+run(clearCode+`
+clearStaleErpBatchRow('1');
+assert.equal(els['b1-cost'].value,'');assert.equal(els['b1-l'].value,'');
+assert.equal(els['b1-wt'].value,'400');
+assert.equal(cell.textContent,'—');assert.equal(row.dataset.erpSku,undefined);assert.equal(row._erpVolumeBasis,null);
+`,{applyExprValue:(e,v)=>{e.value=String(v)},$:id=>clearEls[id],els:clearEls,cell:clearCell,row:clearRow});checks+=6;
+// Behavioral: failed batch row does not price (Walmart/Amazon shared code path, Wayfair)
+const failBatch=span(main,'    function batchCalcRow(','    function runBatch()');
+const failEls={'b1-cost':{value:'35'},'b1-US':{textContent:'USD 25.74',title:''}};
+run(failBatch+`assert.equal(batchCalcRow('1'),false);assert.equal(els['b1-US'].textContent,'待核对');`,
+  {C:{US:{currency:'USD'}},_bFill:{stat:{1:'fail'},msg:{1:'查询失败'}},$:id=>failEls[id],els:failEls});checks+=2;
+const wfFail=span(main,'    function wfCalcBatchRow(','    function wfRunBatch()');
+run(wfFail+`
+const cells=[{textContent:'$18.72/件',title:''},{textContent:'x',title:''}];
+const tr={dataset:{wfLookupState:'fail'},title:'查询失败',querySelectorAll:()=>cells};
+assert.equal(wfCalcBatchRow(tr,{}),false);assert.equal(cells[0].textContent,'待核对');
+assert(tr._wfResult.slice(0,10).every(v=>v===''));assert(tr._wfResult[10].includes('查询失败'));
+`);checks+=4;
+
+// Behavioral: ERP source marks travel with single/kit drafts (Dot 2026-12-23 cross-mode leak)
+for(let [name,src] of [['Walmart',main],['Amazon',child]]){
+  const draftCode=span(src,'    function saveProductDraft()','    function setProductFillMode')
+    +span(src,'    function clearErpFilledFields(','\n    // 4. 批量查询触发');
+  const mkEl=(value,erp)=>({value,dataset:erp?{erpFilled:'1'}:{},hasAttribute:()=>true,title:''});
+  const els={cost:mkEl('27',1),weight:mkEl('300',1),'weight-lb':mkEl('0.66',1),qty:mkEl('1'),diml:mkEl('30',1),dimw:mkEl('20',1),dimh:mkEl('10',1),'wfs-type':mkEl('0')};
+  const sku={value:'A',dataset:{erpSku:'A'}};
+  const page={_erpVolumeBasis:{volume:2000}};
+  els['walmart-page']=page;
+  run(draftCode+`
+    saveProductDraft(); productFillMode='kit'; restoreProductDraft('kit');
+    assert.equal(els.cost.value,''); assert.equal(els.cost.dataset.erpFilled,undefined);
+    assert.equal(sku.dataset.erpSku,undefined);
+    els.cost.value='100'; els.weight.value='900';
+    sku.value='B'; clearStaleErpSingle();
+    assert.equal(els.cost.value,'100');
+    saveProductDraft(); productFillMode='single'; restoreProductDraft('single');
+    assert.equal(els.cost.value,''); assert.equal(els.weight.value,'');
+    assert.equal(sku.dataset.erpSku,undefined); assert.equal(page._erpVolumeBasis,null);
+    saveProductDraft(); productFillMode='kit'; restoreProductDraft('kit');
+    assert.equal(els.cost.value,'100');
+  `,{PRODUCT_FORM_IDS:['cost','weight','weight-lb','qty','diml','dimw','dimh','wfs-type'],
+     productDrafts:{single:null,kit:null},productFillMode:'single',_exprMap:new Map(),
+     clearExprState(){},applyExprValue:(e,v)=>{e.value=String(v)},
+     $:id=>els[id],document:{getElementById:id=>id==='skuQueryInput'?sku:els[id]},els,sku,page});
+  checks+=10;
+}
+check(main.includes('prevDraft._erpSku')&&main.includes('wfClearStaleErpSingle();'),'Wayfair drafts carry ERP ownership');
 console.log('PASS: '+checks+' pricing / data-path checks. Browser smoke tests and live ERP verification are separate.');
