@@ -24,6 +24,7 @@ for(const id of ['MX','BR','AE','SA']){
  if(MARKET_ID==='MX'){amazonOptions.period='2026';equal(fee(150,.1,'std'),33);equal(fee(299,.1,'std'),50);amazonOptions.period='2027';equal(fee(150,.1,'std'),28.5);equal(fee(299,.1,'std'),43.5);equal(commissionAmount(100,product,p,0,'sff'),15);}
  if(MARKET_ID==='BR'){equal(amzDimensions({...amazonProduct(product,p),l:5,w:5,h:4}).ship,.1);equal(fee(79,.1,'std'),10.05);amazonOptions.usdCNY='5.1';p.rate=1;amazonOptions.customsUSD='10';equal(marketImportTax(p),51*.17/.83);amazonOptions.customsUSD='100';equal(marketImportTax(p),153+663*.17/.83);equal(marketDirectTax(p),0);amazonOptions.localTax='0';}
  amazonOptions.directCost='12';
+ p.amzAccess=39.99;p.amzVolume=100;equal(marketFixedRows(product,fees,p,'sff').find(x=>x.label==='访问费分摊').amount,39.99*Number(amazonOptions.usdCNY)/p.rate/100*marketServiceFactor('sff'));p.amzAccess=0;
  for(const channel of ['sff','wfsSea','wfsAir']){
    const quote=sellableOrderQuote(product,fees,p,channel);
    const revenue=quote.total,breakdown=orderBreakdown(revenue,product,fees,p,channel,20,false);
@@ -46,6 +47,7 @@ const candidate=html,runtime=parentJs;
 const extract=(s,id)=>s.match(new RegExp('<script[^>]*id="'+id+'"[^>]*>([\\s\\S]*?)</script>'))[1];
 if(process.env.BASELINE_HTML)assert.equal(extract(candidate,'amazon-template'),extract(fs.readFileSync(process.env.BASELINE_HTML,'utf8'),'amazon-template'));
 const region=JSON.parse(extract(candidate,'regional-config')),ids=Object.keys(region);assert.deepEqual(ids,['MX','BR','AE','SA']);
+for(const id of ids)assert.deepEqual(region[id].config.platforms['US-Amazon'].p.find(r=>r[1]==='amzAccess'),['访问费(USD/月)','amzAccess',39.99]);
 const nodes=new Map(),getNode=id=>{if(!nodes.has(id))nodes.set(id,{contentWindow:{},removeAttribute(k){delete this[k]},hidden:false});return nodes.get(id)};
 for(const id of ['regional-template','regional-config'])getNode(id).textContent=extract(candidate,id);
 const store=new Map(),messages=[],exportCalls=[],handlers={};
