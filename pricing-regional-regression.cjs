@@ -57,7 +57,7 @@ const route=runtime.slice(runtime.indexOf('    function mergeRoutePrefs('),runti
 const bridge=runtime.slice(runtime.indexOf('    const REGIONAL_META='),runtime.indexOf('    initializePricing();\n    walmartSavedExportConfig=currentConfig();'));
 vm.runInContext(route+bridge,env);
 for(const [i,id] of ids.entries()){
- const state=region[id];state.options.directCost=String(10+i);
+ const state=region[id];state.options.directCost=String(10+i);state.options.inbound=String(20+i);
  state.config.platforms['US-Amazon'].p.find(row=>row[1]==='profit')[2]=20+i;
  handlers.message({source:getNode('regional-frame-'+id).contentWindow,data:{pricingAmazonSaved:true,config:state.config,options:state.options}});
  // browser storage can also supply independent settings
@@ -65,13 +65,13 @@ for(const [i,id] of ids.entries()){
  store.set(prefix+'settings_v3',JSON.stringify(state.config));store.set(prefix+'platform_fees_v1',JSON.stringify(state.options));
  vm.runInContext('loadRegionalWorkspace("'+id+'")',env);
  const src=getNode('regional-frame-'+id).srcdoc;
- assert.ok(!src.includes('__MARKET_'));assert.equal(JSON.parse(extract(src,'amz-embedded-options')).directCost,String(10+i));
+ assert.ok(!src.includes('__MARKET_'));assert.equal(JSON.parse(extract(src,'amz-embedded-options')).directCost,undefined);assert.equal(JSON.parse(extract(src,'amz-embedded-options')).inbound,String(20+i));
  assert.doesNotThrow(()=>new vm.Script(extract(src,'pricing-code')));
 }
 const copyNodes=new Map();env.copy={querySelector:id=>{if(!copyNodes.has(id))copyNodes.set(id,{srcdoc:'loaded',removeAttribute(k){delete this[k]}});return copyNodes.get(id)}};
 vm.runInContext('exportRegionalCopy(copy)',env);
 const exported=JSON.parse(copyNodes.get('#regional-config').textContent);
-for(const [i,id] of ids.entries()){assert.equal(exported[id].options.directCost,String(10+i));assert.equal(exported[id].config.platforms['US-Amazon'].p.find(row=>row[1]==='profit')[2],20+i);assert.ok(copyNodes.get('#regional-shell-'+id).hidden);assert.ok(!('srcdoc' in copyNodes.get('#regional-frame-'+id)));}
+for(const [i,id] of ids.entries()){assert.equal(exported[id].options.directCost,undefined);assert.equal(exported[id].options.inbound,String(20+i));assert.equal(exported[id].config.platforms['US-Amazon'].p.find(row=>row[1]==='profit')[2],20+i);assert.ok(copyNodes.get('#regional-shell-'+id).hidden);assert.ok(!('srcdoc' in copyNodes.get('#regional-frame-'+id)));}
 handlers.message({source:getNode('regional-frame-SA').contentWindow,data:{pricingAmazonExport:true,config:region.SA.config,options:region.SA.options}});assert.deepEqual(exportCalls[0],[null,true]);
 const exportBody=runtime.slice(runtime.indexOf('    function exportPricingCopy('),runtime.indexOf('    function exportPricingCopy(')+900);
 assert.ok(exportBody.includes('exportRegionalCopy(copy)'));assert.ok(runtime.includes("'regional-template','regional-config'"));
@@ -97,11 +97,13 @@ for(const [id,currency,name] of [['MX','MXN','墨西哥'],['BR','BRL','巴西'],
  assert.equal(parsed.errors.length,0);
  for(const key of ['directCost','directTax','customsUSD','manualFba'])assert.equal(parsed.accepted[0][key],input[key]);
  let called=0;
- function sellableOrderQuote(){called++;assert.equal(amazonOptions.directCost,'33');assert.equal(amazonOptions.directTax,'12');assert.equal(amazonOptions.customsUSD,'50');assert.equal(amazonOptions.manual,'9');return {total:44,unitPrice:44,theoretical:44};}
+ function sellableOrderQuote(){called++;if(called===1){assert.equal(amazonOptions.directCost,'33');assert.equal(amazonOptions.directTax,'12');assert.equal(amazonOptions.customsUSD,'50');assert.equal(amazonOptions.manual,'9');}else for(const key of ['directCost','directTax','customsUSD','manual'])assert.equal(amazonOptions[key],'');return {total:44,unitPrice:44,theoretical:44};}
  `,env);
  for(const [k,v] of Object.entries(input))nodes.set('b1-'+k,{value:String(v)});
  nodes.set('b1-a',{value:'',innerHTML:'',title:''}); nodes.set('batch-row-1',{});
- vm.runInContext(`assert.equal(batchCalcRow(1),true);assert.equal(called,1);assert.equal(amazonOptions.directCost,'12');assert.equal(amazonOptions.manual,'');`,env);
+ for(const [k,v] of Object.entries(input))nodes.set('b2-'+k,{value:['directCost','directTax','customsUSD','manualFba'].includes(k)?'':String(v)});
+ nodes.set('b2-a',{value:'',innerHTML:'',title:''}); nodes.set('batch-row-2',{});
+ vm.runInContext(`assert.equal(batchCalcRow(1),true);assert.equal(called,1);assert.equal(amazonOptions.directCost,'12');assert.equal(amazonOptions.manual,'');assert.equal(batchCalcRow(2),true);assert.equal(called,2);assert.equal(amazonOptions.directCost,'12');`,env);
  assert.ok(nodes.get('b1-a').innerHTML.includes('44'));
  console.log(id,'batch XLSX schema parse+per-row quote+restore PASS');
 }

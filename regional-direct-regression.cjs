@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const html=fs.readFileSync(process.argv[2]||'算价工具_四站区域候选.html','utf8').replace(/\r\n/g,'\n');
+const html=fs.readFileSync(process.argv[2]||require('path').join(__dirname,'算价工具.html'),'utf8').replace(/\r\n/g,'\n');
 const script=(s,id)=>s.match(new RegExp('<script[^>]*id="'+id+'"[^>]*>([\\s\\S]*?)</script>'))[1];
 const region=Buffer.from(JSON.parse(script(html,'regional-template')),'base64').toString(),us=Buffer.from(JSON.parse(script(html,'amazon-template')),'base64').toString();
 const runtime=script(region,'pricing-code'),usRuntime=script(us,'pricing-code'),cfg=JSON.parse(script(html,'regional-config'));
