@@ -38,3 +38,38 @@ for(const id of ['MX','BR','AE','SA']){
  console.log(id,'scope/settings/rates/financing/oversize PASS');
 }
 const hash=s=>require('node:crypto').createHash('sha256').update(s.replace(/\r\n/g,'\n')).digest('hex');assert.equal(hash(script(source,'amazon-template')),'bfd19bdae5276d6d00c59231b19901a5badb9ef2a2f8f36b6d0f1de9ed040a1e');assert.equal(hash(script(source,'wayfair-defaults')),'44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a');console.log('US Amazon template + Wayfair defaults byte-equivalent');
+
+// Replay the deployed batch ERP response, the product-edit listener and automatic reprice.
+// This uses test doubles for the DOM, not the live Lingxing extension.
+for(const market of ['MX','BR','AE','SA']){
+ const nodes=new Map(),get=id=>nodes.get(id),quotes=['directCost','directTax','customsUSD','manualFba'],captured=[];
+ const row={id:'batch-row-1',dataset:{erpSku:'TEST-A'},querySelectorAll:()=>[]};nodes.set(row.id,row);
+ let listener;
+ for(const [k,v] of Object.entries({sku:'TEST-A',cost:'27.00',wt:'140',wtlb:'0.308647',l:'30',w:'20',h:'10',qty:'1',wfsType:'0',fulfill:'sff',sffService:'manual',directCost:'25',directTax:'0',customsUSD:'50',manualFba:'9'})){
+  const expr=['cost','wt','wtlb','l','w','h'].includes(k);
+  nodes.set('b1-'+k,{id:'b1-'+k,value:v,dataset:expr?{num:String(+v),erpFilled:'1'}:{},hasAttribute:a=>a==='data-expr-input'&&expr,closest:()=>row,dispatchEvent(){listener({target:this});}});
+ }
+ const assign=(input,value)=>{input.value=value===''?'':String(value);if(value==='')delete input.dataset.num;else input.dataset.num=String(value);};
+ const env={assert,console,$:get,document:{getElementById:get},window:{},Event:class{},_bFill:{active:{1:{requestId:'req',fillMode:'cost'}}},fillSkuInput:()=>get('b1-sku'),storeERPInCache:()=>{},fillSettle:()=>{},_fillSetBg:()=>{},applyExprValue:assign,_evalExpr:s=>Number(s),shownNumber:String,weightText:String,readWeightKg:()=>Number(get('b1-wt').dataset.num)/1000,batchCalcRow:()=>{captured.push(quotes.map(k=>get('b1-'+k).value));return true;},F:{sff:{}},SFF_TARIFFS:{}};
+ vm.createContext(env);
+ const productScope=span(runtime,'    function batchFieldNum','    function addBatchRow');
+ const handler=span(runtime,'    function setErpVolumeBasis','    // 绑定全局接收中心');
+ const listenerCode=span(runtime,'      const clearBatchActualForProductEdit','      $(\'btbl-body\').addEventListener(\'input\',clearBatchActualForProductEdit);');
+ vm.runInContext(productScope+handler+listenerCode+'\n globalThis.runProductEdit=clearBatchActualForProductEdit;',env);
+ listener=env.runProductEdit;
+ const original=['25','0','50','9'],reset=()=>quotes.forEach((k,i)=>get('b1-'+k).value=original[i]);
+ const refill=(mode,data={})=>{
+   env._bFill.active[1].fillMode=mode;
+   env.window.erpFetchHandler({detail:{success:true,reqData:{source:'lingxing',requestId:'req',type:'batch',rowId:1,sku:'TEST-A'},data:{__source:'lingxing',costPrice:27,weight:140,length:30,width:20,height:10,ownDimsUsed:true,...data}}});
+   return captured.at(-1);
+ };
+ assert.deepEqual(refill('cost'),original,market+' same cost preserves quotes, including zero');
+ assert.deepEqual(refill('all'),original,market+' identical full refill preserves quotes');
+ assert.deepEqual(refill('cost',{costPrice:28}),['','','',''],market+' changed cost clears quotes before reprice');
+ reset();assert.deepEqual(refill('all',{costPrice:28,weight:500}),['','','',''],market+' changed package weight clears quotes');
+ reset();assert.deepEqual(refill('all',{costPrice:28,weight:500,length:31}),['','','',''],market+' changed package dimensions clears quotes');
+ reset();get('b1-qty').value='2';listener({target:get('b1-qty')});assert.deepEqual(quotes.map(k=>get('b1-'+k).value),['','','','']);
+ reset();get('b1-sku').value='TEST-B';listener({target:get('b1-sku')});assert.deepEqual(quotes.map(k=>get('b1-'+k).value),['','','','']);
+ assert.ok(!row._regionalQuoteRefilling);
+ console.log(market,'batch ERP same cost/full refill preserves, genuine changes clear before automatic reprice PASS');
+}
