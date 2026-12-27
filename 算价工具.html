@@ -4374,7 +4374,7 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
       C[cur].p.find(param => param[1] === key)[2] = Number(value);
       if (key === 'comm') C[cur].commissionCategory = null;
       const target = $(paramId(key, source === 'batch' ? 'p-' : 'bp-')); if (target) target.value = value;
-      if (key === 'rate') { $('sff-domestic-fee').value = sffDomesticCNY(currentUsdRate()).toFixed(2); { const rn=$('sff-rate-note'); if(rn) rn.textContent='（'+currentUsdRate()+'）'; } try { localStorage.setItem('pricing_usd_rate_shared', String(currentUsdRate())); } catch (_) {} }
+      if (key === 'rate') { $('sff-domestic-fee').value = sffDomesticCNY(currentUsdRate()).toFixed(2); { const rn=$('sff-rate-note'); if(rn) rn.textContent='（'+currentUsdRate()+'）'; } try { localStorage.setItem('pricing_usd_rate_shared', String(currentUsdRate())); } catch (_) {} document.querySelectorAll('iframe[id^="regional-frame-"]').forEach(f=>f.contentWindow?.postMessage({pricingUsdRate:currentUsdRate()},'*')); }
       invalidateResults();
     }
     // A result only becomes live after its own calculation has been requested.
@@ -4487,7 +4487,7 @@ ABC789" style="width:100%;height:130px;padding:9px 11px;border:1.5px solid var(-
       const wayfair = location.hash === '#wayfair';
       const amazon = location.hash === '#amazon';
       const regional=Object.keys(REGIONAL_META).find(id=>location.hash==='#amazon-'+id.toLowerCase());
-      for(const id of Object.keys(REGIONAL_META)){$('regional-shell-'+id).hidden=id!==regional;if(id===regional){loadRegionalWorkspace(id);try{localStorage.setItem('pricing_usd_rate_shared',String(currentUsdRate()));}catch(_){}$('regional-frame-'+id).contentWindow?.postMessage({pricingUsdRate:currentUsdRate()},'*');}}
+      for(const id of Object.keys(REGIONAL_META)){$('regional-shell-'+id).hidden=id!==regional;if(id===regional){loadRegionalWorkspace(id);try{localStorage.setItem('pricing_usd_rate_shared',String(currentUsdRate()));}catch(_){}const sendRate=()=>$('regional-frame-'+id).contentWindow?.postMessage({pricingUsdRate:currentUsdRate()},'*');sendRate();setTimeout(sendRate,600);setTimeout(sendRate,1500);}}
       $('amazon-shell').hidden=!amazon;
       if(amazon)loadAmazonWorkspace();
       $('walmart-page').hidden = wholesale || wayfair || amazon || !!regional;
